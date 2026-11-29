@@ -51,12 +51,14 @@
       const parsed = JSON.parse(raw);
       if (!Array.isArray(parsed)) return [];
       return parsed.filter(task =>
-        task && typeof task.id === "string" &&
+        task && typeof task.id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(task.id) &&
         typeof task.name === "string" && task.name.trim() &&
+        Array.from(task.name.trim()).length <= 160 &&
         isValidDateString(task.dueDate) &&
         typeof task.done === "boolean" &&
         (task.status === "todo" || task.status === "doing") &&
-        typeof task.createdAt === "number"
+        Number.isSafeInteger(task.createdAt) && task.createdAt >= 0 &&
+        (task.note == null || (typeof task.note === "string" && Array.from(task.note).length <= 500))
       ).map(task => ({
         id: task.id,
         name: task.name.trim(),
