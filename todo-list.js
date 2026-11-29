@@ -37,7 +37,7 @@
     return Math.round((due - today) / 86400000);
   }
 
-  function loadTasks() {
+  function isValidDateString(value) {\n    if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;\n    const parts = value.split("-").map(Number);\n    const date = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));\n    return date.getUTCFullYear() === parts[0] && date.getUTCMonth() === parts[1] - 1 && date.getUTCDate() === parts[2];\n  }\n\n  function loadTasks() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return [];
@@ -46,7 +46,7 @@
       return parsed.filter(task =>
         task && typeof task.id === "string" &&
         typeof task.name === "string" && task.name.trim() &&
-        typeof task.dueDate === "string" &&
+        isValidDateString(task.dueDate) &&
         typeof task.done === "boolean" &&
         (task.status === "todo" || task.status === "doing") &&
         typeof task.createdAt === "number"
@@ -98,7 +98,7 @@
     const li = document.createElement("li");
     li.dataset.taskId = task.id;
     const article = document.createElement("article");
-    article.className = "task-card";
+    article.className = "task-card";\n    if (task.done) article.classList.add("completed");
 
     const top = document.createElement("div");
     top.className = "task-top";
@@ -136,7 +136,7 @@
     checkbox.type = "checkbox";
     checkbox.className = "task-done";
     checkbox.checked = task.done;
-    checkbox.setAttribute("aria-label", task.name + "を完了にする");
+    checkbox.setAttribute("aria-label", task.name + (task.done ? "は完了済み" : "を完了にする"));
     doneLabel.appendChild(checkbox);
     const doneText = document.createElement("span");
     doneText.textContent = "完了";
