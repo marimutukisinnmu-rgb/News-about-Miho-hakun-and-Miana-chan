@@ -32,6 +32,7 @@
 ## きょうの確認先
 
 - [気象庁・警報と注意報](https://www.jma.go.jp/bosai/warning/)
+- [29日夜の警報・注意報一覧](https://amecs.co.jp/wx/warning/index.html)
 - [ウェザーニュース・週間天気予報](https://weathernews.jp/news/202611/290031/)
 - [Japan Times・教育相をめぐる政治的議論](https://www.japantimes.co.jp/news/2026/11/29/japan/politics/japan-controversy-censure-motion-defeat/)
 - [Reuters・東京の消費者物価](https://www.reuters.com/markets/asia/core-inflation-japans-capital-accelerates-november-2026-11-26/)
