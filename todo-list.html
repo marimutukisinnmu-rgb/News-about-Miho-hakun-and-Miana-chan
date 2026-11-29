@@ -44,7 +44,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .filterbar button{background:#f1f5f9;border-color:var(--line);color:var(--ink)}
 .filterbar button[aria-pressed=true]{background:var(--blue-soft);border-color:#93c5fd;color:#1d4ed8}
 .task-list{list-style:none;padding:0;margin:0;display:grid;gap:12px}
-.task-card{border:1px solid var(--line);border-radius:13px;padding:16px;background:#fff}
+.task-card{border:1px solid var(--line);border-radius:13px;padding:16px;background:#fff}.task-card.completed .task-title{text-decoration:line-through;color:var(--muted)}
 .task-top{display:flex;gap:14px;justify-content:space-between;align-items:flex-start}
 .task-title{margin:0;font-size:1.05rem;overflow-wrap:anywhere}
 .task-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;color:var(--muted);font-size:.92rem}
