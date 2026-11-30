@@ -280,7 +280,10 @@
     if (!button) return;
     const item = button.closest("li[data-task-id]");
     if (!item) return;
-    tasks = tasks.filter(task => task.id !== item.dataset.taskId);
+    const task = tasks.find(entry => entry.id === item.dataset.taskId);
+    if (!task) return;
+    if (!window.confirm("「" + task.name + "」を削除しますか？")) return;
+    tasks = tasks.filter(entry => entry.id !== item.dataset.taskId);
     const saved = saveTasks();
     render();
     setMessage(saved ? "削除しました。" : "削除しましたが、ブラウザ内保存に失敗しました。");
