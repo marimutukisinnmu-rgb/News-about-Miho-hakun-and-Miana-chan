@@ -4,15 +4,15 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ALLOWED_ORIGIN = "https://marimutukisinnmu-rgb.github.io";
 
-const headers = (origin: string | null) => ({
+const corsHeaders = (origin: string | null) => ({
   "Access-Control-Allow-Origin": origin === ALLOWED_ORIGIN ? ALLOWED_ORIGIN : "null",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-supabase-api-version",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
   "Content-Type": "application/json; charset=utf-8"
 });
 function json(status: number, payload: Record<string, unknown>, origin: string | null) {
-  return new Response(JSON.stringify(payload), { status, headers: headers(origin) });
+  return new Response(JSON.stringify(payload), { status, headers: corsHeaders(origin) });
 }
 async function sha256(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
@@ -33,33 +33,39 @@ async function callRpc(name: string, args: Record<string, unknown>) {
   let data: unknown = null;
   try { data = raw ? JSON.parse(raw) : null; } catch { data = null; }
   if (!response.ok) {
-    const message = typeof data === "object" && data && "message" in data
-      ? String((data as {message: unknown}).message) : "Database request failed";
     const code = typeof data === "object" && data && "code" in data
       ? String((data as {code: unknown}).code) : "";
-    throw Object.assign(new Error(message), { status: response.status, code });
+    throw Object.assign(new Error("Database request failed"), { status: response.status, code });
   }
   return data;
 }
+
 Deno.serve(async (request: Request) => {
   const origin = request.headers.get("origin");
   if (request.method === "OPTIONS") {
     if (origin !== ALLOWED_ORIGIN) return new Response(null, { status: 403 });
-    return new Response("ok", { headers: headers(origin) });
+    return new Response("ok", { headers: corsHeaders(origin) });
   }
   if (request.method !== "POST" || origin !== ALLOWED_ORIGIN) {
     return json(403, { error: "ORIGIN_NOT_ALLOWED" }, origin);
   }
   if (!SUPABASE_URL || !SERVICE_KEY) return json(500, { error: "SERVER_CONFIGURATION_ERROR" }, origin);
+
   try {
-    const body = await request.json();
+    const rawBody = await request.text();
+    if (rawBody.length > 10000) return json(413, { error: "REQUEST_TOO_LARGE" }, origin);
+    const body = JSON.parse(rawBody);
     const action = String(body?.action || "");
     const ip = request.headers.get("cf-connecting-ip")
       || request.headers.get("x-real-ip")
       || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
-      || "unknown";
-    // Only a keyed one-way hash is stored; the raw IP is not persisted.
-    const rateKey = await sha256(ip + ":" + SERVICE_KEY);
+      || "";
+    const clientKey = String(body?.clientKey || "").slice(0, 100);
+    const userAgent = (request.headers.get("user-agent") || "unknown").slice(0, 180);
+    const limiterIdentity = ip ? "ip:" + ip : "browser:" + userAgent + ":" + clientKey;
+    // The raw IP is never persisted; only a keyed one-way hash is passed to Postgres.
+    const rateKey = await sha256(limiterIdentity + ":" + SERVICE_KEY);
+
     if (action === "create_thread") {
       const title = String(body?.title || "").trim();
       const text = String(body?.body || "").trim();
