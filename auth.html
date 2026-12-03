@@ -40,14 +40,21 @@
       <input id="boardDisplayName" maxlength="40" autocomplete="nickname" placeholder="ニックネームを入力">
     </div>
     <div class="field">
-      <label for="boardNameStyle">投稿時の表示方法</label>
-      <select id="boardNameStyle">
+      <label for="boardOpNameStyle">自分がスレ主のとき</label>
+      <select id="boardOpNameStyle">
         <option value="anonymous">風吹けば名無し</option>
         <option value="nickname">ニックネーム</option>
-        <option value="op_star">スレ主のとき「風吹けば名無し★」</option>
+        <option value="op_star">風吹けば名無し★（★マーク付き）</option>
       </select>
     </div>
-    <p class="muted" id="boardNameStyleHint">スレ主ではないスレッドでは「風吹けば名無し」と表示されます。</p>
+    <div class="field">
+      <label for="boardReplyNameStyle">自分がスレ主ではないとき</label>
+      <select id="boardReplyNameStyle">
+        <option value="anonymous">風吹けば名無し</option>
+        <option value="nickname">ニックネーム</option>
+      </select>
+    </div>
+    <p class="muted" id="boardNameStyleHint">2つの場面で表示方法を別々に設定できます。</p>
     <button type="submit" class="primary" id="saveBoardSettingsButton">表示設定を保存</button>
   </form>
   <button type="button" class="secondary" id="logoutButton">ログアウト</button>
