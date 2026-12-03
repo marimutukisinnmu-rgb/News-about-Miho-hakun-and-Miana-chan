@@ -14,7 +14,8 @@
   const logoutButton = document.getElementById("logoutButton");
   const boardSettingsForm = document.getElementById("boardSettingsForm");
   const boardDisplayName = document.getElementById("boardDisplayName");
-  const boardNameStyle = document.getElementById("boardNameStyle");
+  const boardOpNameStyle = document.getElementById("boardOpNameStyle");
+  const boardReplyNameStyle = document.getElementById("boardReplyNameStyle");
   const boardNameStyleHint = document.getElementById("boardNameStyleHint");
   const saveBoardSettingsButton = document.getElementById("saveBoardSettingsButton");
 
@@ -43,12 +44,12 @@
     say("");
   }
   function setStyleHint() {
-    const style = boardNameStyle.value;
-    boardNameStyleHint.textContent = style === "nickname"
-      ? "スレッド作成者かどうかに関係なく、設定したニックネームが表示されます。"
-      : style === "op_star"
-        ? "自分が立てたスレッドでは「風吹けば名無し★」、ほかの人のスレッドでは「風吹けば名無し」と表示されます。"
-        : "すべての投稿で「風吹けば名無し」と表示されます。";
+    const op = boardOpNameStyle.value;
+    const reply = boardReplyNameStyle.value;
+    const describe = (value) => value === "nickname" ? "ニックネーム" :
+      value === "op_star" ? "風吹けば名無し★" : "風吹けば名無し";
+    boardNameStyleHint.textContent =
+      "スレ主のとき：" + describe(op) + " ／ スレ主ではないとき：" + describe(reply);
   }
   function showAccount(user) {
     activeUser = user || null;
@@ -63,7 +64,7 @@
   async function loadBoardSettings(user) {
     if (!user) return;
     const result = await supabase.from("profiles")
-      .select("display_name,ch31_name_style")
+      .select("display_name,ch31_op_name_style,ch31_reply_name_style")
       .eq("id", user.id).maybeSingle();
     if (result.error) {
       say("31chの表示設定を読み込めませんでした。");
@@ -74,8 +75,10 @@
     const name = typeof candidate === "string" && candidate.length <= 40 &&
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(candidate.trim()) ? candidate.trim() : "";
     boardDisplayName.value = name;
-    boardNameStyle.value = ["anonymous", "nickname", "op_star"].includes(activeProfile.ch31_name_style)
-      ? activeProfile.ch31_name_style : "anonymous";
+    boardOpNameStyle.value = ["anonymous", "nickname", "op_star"].includes(activeProfile.ch31_op_name_style)
+      ? activeProfile.ch31_op_name_style : "anonymous";
+    boardReplyNameStyle.value = ["anonymous", "nickname"].includes(activeProfile.ch31_reply_name_style)
+      ? activeProfile.ch31_reply_name_style : "anonymous";
     accountName.textContent = name ? "登録済みニックネーム: " + name : "ニックネームは未設定です";
     setStyleHint();
   }
@@ -97,7 +100,8 @@
     event.preventDefault();
     if (!activeUser || saveBoardSettingsButton.disabled) return;
     const name = boardDisplayName.value.normalize("NFC").trim();
-    const style = boardNameStyle.value;
+    const opStyle = boardOpNameStyle.value;
+    const replyStyle = boardReplyNameStyle.value;
     if (name.length > 40) {
       say("ニックネームは40文字以内にしてください。");
       return;
@@ -106,7 +110,7 @@
       say("メールアドレスはニックネームに使用できません。");
       return;
     }
-    if (style === "nickname" && !name) {
+    if ((opStyle === "nickname" || replyStyle === "nickname") && !name) {
       say("ニックネーム表示を選ぶ場合は、ニックネームを入力してください。");
       boardDisplayName.focus();
       return;
@@ -114,14 +118,14 @@
     saveBoardSettingsButton.disabled = true;
     say("表示設定を保存しています…");
     const result = await supabase.from("profiles")
-      .update({ display_name: name || null, ch31_name_style: style })
+      .update({ display_name: name || null, ch31_op_name_style: opStyle, ch31_reply_name_style: replyStyle })
       .eq("id", activeUser.id);
     saveBoardSettingsButton.disabled = false;
     if (result.error) {
       say("設定を保存できませんでした。再読み込みしてからお試しください。");
       return;
     }
-    activeProfile = { display_name: name || null, ch31_name_style: style };
+    activeProfile = { display_name: name || null, ch31_op_name_style: opStyle, ch31_reply_name_style: replyStyle };
     accountName.textContent = name ? "登録済みニックネーム: " + name : "ニックネームは未設定です";
     setStyleHint();
     say("31chの表示設定を保存しました。次の投稿から反映されます。");
@@ -182,7 +186,8 @@
     });
 
     boardSettingsForm.addEventListener("submit", saveBoardSettings);
-    boardNameStyle.addEventListener("change", setStyleHint);
+    boardOpNameStyle.addEventListener("change", setStyleHint);
+    boardReplyNameStyle.addEventListener("change", setStyleHint);
     logoutButton.addEventListener("click", async () => {
       logoutButton.disabled = true;
       try {
