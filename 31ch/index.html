@@ -78,9 +78,9 @@
         <div id="profileBox" class="profile-box" hidden>
           <form id="profileForm" class="form-stack">
             <label for="profileNameInput">投稿用の表示名 <span>任意・40文字まで</span></label>
-            <input id="profileNameInput" maxlength="40" placeholder="名無しさんのままでもOK">
+            <input id="profileNameInput" maxlength="40" placeholder="アカウント画面で設定したニックネーム">
             <div class="form-actions">
-              <span id="profileStatus" class="muted">表示名は公開投稿でのみ使用します。</span>
+              <span id="profileStatus" class="muted">表示名の種類はアカウント画面で変更できます。</span>
               <button id="saveProfileButton" class="button button-quiet" type="submit">保存</button>
             </div>
           </form>
@@ -132,8 +132,6 @@
           <form id="replyForm" class="form-stack">
             <label for="replyBody">返信内容 <span>2,000文字まで</span></label>
             <textarea id="replyBody" maxlength="2000" rows="5" required placeholder="返信を書いてね"></textarea>
-            <label class="check-row"><input id="replyShowNickname" type="checkbox"><span>プロフィールの表示名を表示する</span></label>
-            <p id="replyNicknameHint" class="field-hint">チェックしない場合は「名無しさん」として投稿されます。</p>
             <div class="form-actions"><span id="replyCharCount" class="muted">0 / 2,000</span><button id="replyButton" class="button button-primary" type="submit">返信を投稿</button></div>
           </form>
         </section>
