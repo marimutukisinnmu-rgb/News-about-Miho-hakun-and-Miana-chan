@@ -67,7 +67,7 @@
     if(!state.user)return;
     const value=$("profileNameInput").value.normalize("NFC").trim();
     if(value.length>40){notice("表示名は40文字以内にしてください。","error");return;}
-    if(value&&/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value)){
+    if(value&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)){
       notice("メールアドレスは表示名に使用できません。別のニックネームを入力してください。","error");return;
     }
     $("saveProfileButton").disabled=true;
