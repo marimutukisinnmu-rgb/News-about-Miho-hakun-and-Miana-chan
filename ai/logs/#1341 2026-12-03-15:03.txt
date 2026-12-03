@@ -47,5 +47,4 @@
 - [ロイター：日米財務当局者のオンライン会談予定](https://www.reuters.com/business/japans-katayama-us-treasurys-bessent-hold-online-meeting-thursday-source-says-2026-12-03/)
 - [FNN：大阪府の12月3日天気予報](https://www.fnn.jp/articles/-/1164005)
 - [CASIO：CASIO STORE HARAJUKU公式案内](https://www.casio.com/jp/watches/CASIO-STORE/store-311/)
-- [国内の新規開店情報](https://github.com/marimutukisinnmu-rgb/japan-store-openings-json/blob/main/json/latest.json)
 ↑i↑
