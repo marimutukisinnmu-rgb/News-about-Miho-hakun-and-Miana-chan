@@ -33,6 +33,19 @@
     if(text!==undefined)item.textContent=String(text);
     return item;
   }
+  function isRateLimitError(error) {
+    return String(error&&error.message||"").includes("RATE_LIMITED")
+      || Boolean(error&&error.context&&error.context.status===429);
+  }
+  function guestClientKey() {
+    try {
+      let key=window.localStorage.getItem("mhn31_guest_key");
+      if(!key){key=window.crypto&&window.crypto.randomUUID?window.crypto.randomUUID():String(Date.now())+"-"+String(Math.random());window.localStorage.setItem("mhn31_guest_key",key);}
+      return key;
+    } catch (_) {
+      return window.crypto&&window.crypto.randomUUID?window.crypto.randomUUID():String(Date.now())+"-"+String(Math.random());
+    }
+  }
   function errorText(error) {
     const msg=String(error&&error.message||""), code=String(error&&error.code||"");
     if(msg.includes("RATE_LIMITED"))return "投稿制限に達しました。10分ほど待ってから、もう一度投稿してください。";
@@ -132,12 +145,12 @@
     const button=form.querySelector("button[type=submit]");
     button.disabled=true;
     const result=await state.supabase.functions.invoke("ch31-guest-post",{
-      body:{action:"report",postId:post.id,reason:select.value,detail:textarea.value.trim()}
+      body:{action:"report",postId:post.id,reason:select.value,detail:textarea.value.trim(),clientKey:guestClientKey()}
     });
     button.disabled=false;
     if(result.error||!result.data||!result.data.reportId){
       const message=String(result.error&&result.error.message||"");
-      notice(message.includes("429")||message.includes("RATE_LIMITED")
+      notice(isRateLimitError(error)
         ?"通報が続いています。10分ほど待ってから送信してください。"
         :"通報を送信できませんでした。時間をおいて再度お試しください。","error");
       return;
@@ -306,13 +319,13 @@
       const result=await state.supabase.rpc("ch31_create_thread",{p_title:title,p_body:body,p_show_nickname:false});
       threadId=result.data;error=result.error;
     }else{
-      const result=await state.supabase.functions.invoke("ch31-guest-post",{body:{action:"create_thread",title,body}});
+      const result=await state.supabase.functions.invoke("ch31-guest-post",{body:{action:"create_thread",title,body,clientKey:guestClientKey()}});
       threadId=result.data&&result.data.threadId;error=result.error;
     }
     state.busy=false;$("createThreadButton").disabled=false;$("createThreadButton").textContent="作成して投稿";
     if(error||!threadId){
       const message=String(error&&error.message||"");
-      notice(message.includes("429")||message.includes("RATE_LIMITED")
+      notice(isRateLimitError(error)
         ?"10分あたりのスレッド作成上限（6件）に達しました。"
         :errorText(error),"error");return;
     }
@@ -331,14 +344,14 @@
       error=result.error;
     }else{
       const result=await state.supabase.functions.invoke("ch31-guest-post",{
-        body:{action:"create_reply",threadId:state.threadId,body}
+        body:{action:"create_reply",threadId:state.threadId,body,clientKey:guestClientKey()}
       });
       error=result.error;
     }
     state.busy=false;$("replyButton").disabled=false;
     if(error){
       const message=String(error.message||"");
-      notice(message.includes("429")||message.includes("RATE_LIMITED")
+      notice(isRateLimitError(error)
         ?"10分あたりの返信上限（300件）に達しました。"
         :errorText(error),"error");return;
     }
