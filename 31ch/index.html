@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4f7fb">
+  <meta name="theme-color" content="#e7e7e7">
   <meta name="description" content="MHNの31ch掲示板。ログインなしでもスレッド作成・返信ができます。">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://ewiurxmmomtcjfvjfpus.supabase.co; form-action 'self';">
   <title>31ch｜MHN掲示板</title>
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.js" defer></script>
-  <script src="app.js?v=6" defer></script>
+  <script src="app.js?v=7" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -37,7 +37,7 @@
       <div>
         <p class="eyebrow">MHN COMMUNITY</p>
         <h1>31ch <span>掲示板</span></h1>
-        <p class="welcome-copy">話題を立てて、返信して、みんなで話そう。</p>
+        <p class="welcome-copy">MHN 31ch BBS ／ スレッド一覧・返信掲示板</p>
       </div>
       <div class="welcome-side">
         <span class="live-dot" aria-hidden="true"></span>
@@ -52,7 +52,7 @@
     <section id="listView" class="view">
       <div class="toolbar panel">
         <div class="toolbar-heading">
-          <div><p class="eyebrow">THREADS</p><h2>スレッド一覧</h2></div>
+          <div><p class="eyebrow">31ch BBS</p><h2>スレッド一覧（新着順）</h2></div>
           <button id="refreshButton" class="button button-quiet" type="button">↻ 更新</button>
         </div>
         <form id="searchForm" class="search-row">
@@ -70,7 +70,7 @@
 
       <aside class="compose-card panel">
         <div class="compose-heading">
-          <div><p class="eyebrow">START A TOPIC</p><h2>新しいスレッド</h2></div>
+          <div><p class="eyebrow">NEW THREAD</p><h2>スレッドを立てる</h2></div>
           <span class="compose-icon" aria-hidden="true">＋</span>
         </div>
         <p class="muted">新しい話題を作って、最初の投稿を書こう。</p>
@@ -127,7 +127,7 @@
         </article>
 
         <section class="panel reply-panel">
-          <p class="eyebrow">REPLY</p><h2>返信する</h2>
+          <p class="eyebrow">RES</p><h2>レスを書く</h2>
           <div id="replyLoginNote" class="login-note">ログインなしでも返信できます。未ログイン投稿は「風吹けば名無し」と表示されます。</div>
           <form id="replyForm" class="form-stack">
             <label for="replyBody">返信内容 <span>2,000文字まで</span></label>
