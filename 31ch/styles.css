@@ -109,6 +109,17 @@ button{cursor:pointer}
 .check-row input{width:14px;height:14px;accent-color:#24456e}
 .field-hint{margin:-2px 0 0 21px}
 .form-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:5px}
+.enter-mode-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:1px 0 0}
+.enter-mode-control{display:inline-flex;align-items:center;gap:6px;font-size:11px!important;font-weight:normal!important;margin:0!important;cursor:pointer}
+.enter-mode-switch{position:relative;display:inline-block;width:34px;height:18px;flex:none}
+.enter-mode-switch input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.enter-mode-slider{position:absolute;inset:0;background:#c5c5c5;border:1px solid #888;border-radius:10px;transition:none}
+.enter-mode-slider:before{content:"";position:absolute;width:12px;height:12px;left:2px;top:2px;background:#fff;border:1px solid #777;border-radius:50%;transition:transform .12s}
+.enter-mode-switch input:checked+.enter-mode-slider{background:#5177a2;border-color:#31577e}
+.enter-mode-switch input:checked+.enter-mode-slider:before{transform:translateX(16px)}
+.enter-mode-switch input:focus-visible+.enter-mode-slider{outline:2px solid #24456e;outline-offset:2px}
+.enter-mode-status{font-size:11px;color:#17365d}
+.enter-mode-hint{font-size:10px;color:#777}
 .form-actions .muted{margin-right:auto}
 .profile-box{margin-top:10px;padding-top:7px;border-top:1px dotted #bbb}
 .profile-box .form-stack{margin-top:6px}
