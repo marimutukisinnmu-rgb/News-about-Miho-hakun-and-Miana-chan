@@ -8,7 +8,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://ewiurxmmomtcjfvjfpus.supabase.co; form-action 'self';">
 <title>MHN アカウント</title>
 <style>
-*{box-sizing:border-box}body{font-family:system-ui,sans-serif;max-width:620px;margin:0 auto;padding:22px;background:#f5f5f5;color:#222;line-height:1.6}a{color:#1d4ed8}.card{background:#fff;padding:24px;border-radius:14px;box-shadow:0 2px 10px #0001;margin-top:18px}h1{font-size:1.7rem;margin:.5rem 0}p{margin:.6rem 0}.muted{color:#555;font-size:.92rem}.note{padding:12px;background:#f1f5f9;border-radius:8px}.tabs{display:flex;gap:8px;margin:18px 0}.tabs button{flex:1}.field{margin:14px 0}.field label{display:block;font-weight:650;margin-bottom:6px}.field input{width:100%;padding:12px;border:1px solid #b8c0cc;border-radius:8px;font:inherit}button{padding:11px 14px;border:0;border-radius:8px;font:inherit;font-weight:650;cursor:pointer}.tabs button,.secondary{background:#e5e7eb;color:#222}.tabs button[aria-pressed=true],.primary{background:#1d4ed8;color:white}.primary{width:100%;margin-top:10px}.divider{display:flex;align-items:center;gap:12px;color:#666;margin:18px 0}.divider:before,.divider:after{content:"";height:1px;background:#ddd;flex:1}button:disabled{opacity:.6;cursor:wait}input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #2563eb;outline-offset:2px}#status{min-height:3em;white-space:pre-wrap}#accountPanel[hidden],#authForm[hidden]{display:none}@media(max-width:480px){body{padding:14px}.card{padding:18px}}
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;max-width:620px;margin:0 auto;padding:22px;background:#f5f5f5;color:#222;line-height:1.6}a{color:#1d4ed8}.card{background:#fff;padding:24px;border-radius:14px;box-shadow:0 2px 10px #0001;margin-top:18px}h1{font-size:1.7rem;margin:.5rem 0}p{margin:.6rem 0}.muted{color:#555;font-size:.92rem}.note{padding:12px;background:#f1f5f9;border-radius:8px}.tabs{display:flex;gap:8px;margin:18px 0}.tabs button{flex:1}.field{margin:14px 0}.field label{display:block;font-weight:650;margin-bottom:6px}.field input,.field select{width:100%;padding:12px;border:1px solid #b8c0cc;border-radius:8px;font:inherit;background:#fff}button{padding:11px 14px;border:0;border-radius:8px;font:inherit;font-weight:650;cursor:pointer}.tabs button,.secondary{background:#e5e7eb;color:#222}.tabs button[aria-pressed=true],.primary{background:#1d4ed8;color:white}.primary{width:100%;margin-top:10px}.divider{display:flex;align-items:center;gap:12px;color:#666;margin:18px 0}.divider:before,.divider:after{content:"";height:1px;background:#ddd;flex:1}button:disabled{opacity:.6;cursor:wait}input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #2563eb;outline-offset:2px}#status{min-height:3em;white-space:pre-wrap}#accountPanel[hidden],#authForm[hidden]{display:none}@media(max-width:480px){body{padding:14px}.card{padding:18px}}
 </style>
 </head>
 <body>
@@ -32,11 +32,29 @@
 </section>
 <section class="card" id="accountPanel" hidden>
   <h2>ログイン中</h2><p id="accountEmail"></p><p id="accountName" class="muted"></p>
-  <button type="button" class="primary" id="logoutButton">ログアウト</button>
+  <form id="boardSettingsForm">
+    <h3>31chの投稿表示設定</h3>
+    <p class="muted">ここで選んだ表示方法は、今後のスレッド作成・返信に適用されます。</p>
+    <div class="field">
+      <label for="boardDisplayName">ニックネーム（表示名）</label>
+      <input id="boardDisplayName" maxlength="40" autocomplete="nickname" placeholder="ニックネームを入力">
+    </div>
+    <div class="field">
+      <label for="boardNameStyle">投稿時の表示方法</label>
+      <select id="boardNameStyle">
+        <option value="anonymous">風吹けば名無し</option>
+        <option value="nickname">ニックネーム</option>
+        <option value="op_star">スレ主のとき「風吹けば名無し★」</option>
+      </select>
+    </div>
+    <p class="muted" id="boardNameStyleHint">スレ主ではないスレッドでは「風吹けば名無し」と表示されます。</p>
+    <button type="submit" class="primary" id="saveBoardSettingsButton">表示設定を保存</button>
+  </form>
+  <button type="button" class="secondary" id="logoutButton">ログアウト</button>
 </section>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.js" defer></script>
 <script src="./nav.js?v=4" defer></script>
-<script src="./auth.js?v=3" defer></script>
+<script src="./auth.js?v=4" defer></script>
 <p class="mhn-analytics-notice" style="max-width:900px;margin:20px auto;color:#666;font-size:.82rem;line-height:1.6">アクセス解析のため、閲覧日時・ページ・端末種別・取得できる場合の機種名・User-Agentを記録します。ログイン中はプロフィールの表示名も記録し、未ログインまたは表示名未設定の場合は記録しません。IPアドレスは保存しません。</p>
 <script src="./page-views.js?v=2" defer></script>
 </body>
