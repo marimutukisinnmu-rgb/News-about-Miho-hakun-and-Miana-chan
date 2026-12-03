@@ -7,9 +7,9 @@
   <meta name="description" content="MHNの31ch掲示板。ログインなしでもスレッド作成・返信ができます。">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://ewiurxmmomtcjfvjfpus.supabase.co; form-action 'self';">
   <title>31ch｜MHN掲示板</title>
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.js" defer></script>
-  <script src="app.js?v=7" defer></script>
+  <script src="app.js?v=8" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -90,6 +90,14 @@
           <label for="threadTitle">スレッドタイトル <span>必須・120文字まで</span></label>
           <input id="threadTitle" maxlength="120" required placeholder="話したいテーマを書いてね">
           <label for="threadBody">最初の投稿 <span>必須・2,000文字まで</span></label>
+          <div class="enter-mode-row">
+            <label class="enter-mode-control" for="threadEnterSends">
+              <span class="enter-mode-switch"><input id="threadEnterSends" type="checkbox" aria-label="Enterキーで送信する"><span class="enter-mode-slider"></span></span>
+              <span>Enterで送信</span>
+            </label>
+            <strong id="threadEnterModeText" class="enter-mode-status">改行モード</strong>
+            <small id="threadEnterModeHint" class="enter-mode-hint">Enter：改行 ／ Shift+Enter：送信</small>
+          </div>
           <textarea id="threadBody" maxlength="2000" required rows="5" placeholder="ここから会話を始めよう"></textarea>
           <div class="form-actions">
             <button id="cancelComposerButton" class="button button-quiet" type="button">キャンセル</button>
@@ -131,6 +139,14 @@
           <div id="replyLoginNote" class="login-note">ログインなしでも返信できます。未ログイン投稿は「風吹けば名無し」と表示されます。</div>
           <form id="replyForm" class="form-stack">
             <label for="replyBody">返信内容 <span>2,000文字まで</span></label>
+            <div class="enter-mode-row">
+              <label class="enter-mode-control" for="replyEnterSends">
+                <span class="enter-mode-switch"><input id="replyEnterSends" type="checkbox" aria-label="Enterキーで送信する"><span class="enter-mode-slider"></span></span>
+                <span>Enterで送信</span>
+              </label>
+              <strong id="replyEnterModeText" class="enter-mode-status">改行モード</strong>
+              <small id="replyEnterModeHint" class="enter-mode-hint">Enter：改行 ／ Shift+Enter：送信</small>
+            </div>
             <textarea id="replyBody" maxlength="2000" rows="5" required placeholder="返信を書いてね"></textarea>
             <div class="form-actions"><span id="replyCharCount" class="muted">0 / 2,000</span><button id="replyButton" class="button button-primary" type="submit">返信を投稿</button></div>
           </form>
