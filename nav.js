@@ -62,6 +62,7 @@
     addLink("history.html", "履歴を見る");
     addLink("htmlshow.html", "HTML作品");
     addLink("htmlrequest.html", "HTML制作依頼");
+    addLink("31ch/index.html", "31ch掲示板");
 
     if (!session || !session.user) {
       addLink("auth.html", "アカウント登録・ログイン");
