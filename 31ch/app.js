@@ -3,6 +3,13 @@
   const SUPABASE_URL = "https://ewiurxmmomtcjfvjfpus.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_nvWYS-dOfApdIClbRV0A1Q_9UgaPM90";
   const THREAD_PAGE_SIZE = 30, POST_PAGE_SIZE = 100, REFRESH_MS = 20000;
+  const REPORT_REASONS = {
+    spam: "スパム・迷惑投稿",
+    harassment: "嫌がらせ・攻撃的な内容",
+    personal_info: "個人情報",
+    copyright: "著作権・権利侵害",
+    other: "その他"
+  };
   const $ = (id) => document.getElementById(id);
   const state = {
     supabase:null,user:null,profile:null,isAdmin:false,threadId:null,thread:null,
@@ -28,7 +35,7 @@
   }
   function errorText(error) {
     const msg=String(error&&error.message||""), code=String(error&&error.code||"");
-    if(msg.includes("RATE_LIMITED"))return "投稿が続いています。10分ほど待ってから、もう一度投稿してください。";
+    if(msg.includes("RATE_LIMITED"))return "投稿制限に達しました。10分ほど待ってから、もう一度投稿してください。";
     if(msg.includes("AUTHENTICATION_REQUIRED")||code==="42501")return "ログイン状態を確認できません。もう一度ログインしてください。";
     if(msg.includes("INVALID_THREAD_TITLE"))return "タイトルは1〜120文字で入力してください。";
     if(msg.includes("INVALID_POST_BODY"))return "本文は1〜2,000文字で入力してください。";
@@ -38,21 +45,24 @@
   }
   function updateAuthUI() {
     const signed=Boolean(state.user);
-    $("accountState").textContent=signed?(state.profile&&state.profile.display_name||"ログイン中"):"閲覧モード";
+    $("accountState").textContent=signed?(state.profile&&state.profile.display_name||"ログイン中"):"未ログイン";
     $("authLink").hidden=signed;$("logoutButton").hidden=!signed;
-    $("composerLoginNote").hidden=signed;$("openComposerButton").hidden=!signed;
-    $("replyLoginNote").hidden=signed;$("replyForm").hidden=!signed;
+    $("composerLoginNote").textContent=signed
+      ?"投稿表示はアカウント設定で変更できます。"
+      :"ログインなしで投稿できます。未ログイン投稿は「風吹けば名無し」と表示されます。";
+    $("openComposerButton").hidden=false;
+    $("replyLoginNote").textContent=signed
+      ?"投稿表示はアカウント設定で変更できます。"
+      :"ログインなしでも返信できます。未ログイン投稿は「風吹けば名無し」と表示されます。";
+    $("replyForm").hidden=false;
     $("profileBox").hidden=!signed;
-    $("deleteThreadButton").hidden=!state.isAdmin;
+    $("adminReportsBox").hidden=!state.isAdmin;
     if(document.activeElement!==$("profileNameInput")){
       $("profileNameInput").value=state.profile&&state.profile.display_name||"";
     }
     $("profileStatus").textContent=state.profile&&state.profile.display_name
-      ?"現在の表示名："+state.profile.display_name
-      :"表示名は未設定です。匿名投稿が初期状態です。";
-    const profileName=state.profile&&state.profile.display_name;
-    $("threadNicknameHint").textContent=profileName?"表示名："+profileName:"表示名が未設定のため、チェックしても「名無しさん」で投稿されます。";
-    $("replyNicknameHint").textContent=profileName?"表示名："+profileName:"表示名が未設定のため、チェックしても「名無しさん」で投稿されます。";
+      ?"現在のニックネーム："+state.profile.display_name
+      :"ニックネームは未設定です。表示名の詳細設定はアカウント画面から行えます。";
   }
   async function loadProfile() {
     state.profile=null;state.isAdmin=false;
@@ -66,19 +76,18 @@
     event.preventDefault();
     if(!state.user)return;
     const value=$("profileNameInput").value.normalize("NFC").trim();
-    if(value.length>40){notice("表示名は40文字以内にしてください。","error");return;}
+    if(value.length>40){notice("ニックネームは40文字以内にしてください。","error");return;}
     if(value&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)){
-      notice("メールアドレスは表示名に使用できません。別のニックネームを入力してください。","error");return;
+      notice("メールアドレスはニックネームに使用できません。別の名前を入力してください。","error");return;
     }
     $("saveProfileButton").disabled=true;
-    const result=await state.supabase.from("profiles")
-      .update({display_name:value||null}).eq("id",state.user.id);
+    const result=await state.supabase.from("profiles").update({display_name:value||null}).eq("id",state.user.id);
     $("saveProfileButton").disabled=false;
-    if(result.error){notice("表示名を保存できませんでした。プロフィール設定を確認してください。","error");return;}
+    if(result.error){notice("ニックネームを保存できませんでした。アカウント画面から設定してください。","error");return;}
     if(!state.profile)state.profile={role:"user"};
     state.profile.display_name=value||null;
     updateAuthUI();
-    notice(value?"表示名を保存しました。投稿時に表示を選べます。":"表示名を消去しました。今後は名無しさんとして投稿されます。","success");
+    notice(value?"ニックネームを保存しました。":"ニックネームを消去しました。","success");
   }
   function threadCard(thread,index) {
     const card=node("article","thread-card");
@@ -117,10 +126,48 @@
     $("moreThreadsButton").hidden=state.threadOffset>=state.threadTotal||threads.length===0;
     notice("掲示板に接続しています。20秒ごとに新着を確認します。","success");
   }
+  async function submitReport(post, details, form) {
+    const select=form.querySelector("select");
+    const textarea=form.querySelector("textarea");
+    const button=form.querySelector("button[type=submit]");
+    button.disabled=true;
+    const result=await state.supabase.functions.invoke("ch31-guest-post",{
+      body:{action:"report",postId:post.id,reason:select.value,detail:textarea.value.trim()}
+    });
+    button.disabled=false;
+    if(result.error||!result.data||!result.data.reportId){
+      const message=String(result.error&&result.error.message||"");
+      notice(message.includes("429")||message.includes("RATE_LIMITED")
+        ?"通報が続いています。10分ほど待ってから送信してください。"
+        :"通報を送信できませんでした。時間をおいて再度お試しください。","error");
+      return;
+    }
+    form.reset();details.open=false;
+    notice("通報を受け付けました。運営が内容を確認します。","success");
+  }
+  function reportControls(post) {
+    const details=node("details","post-report");
+    details.append(node("summary","","通報する"));
+    const form=node("form","report-form");
+    const label=node("label","","通報理由");
+    const select=document.createElement("select");select.required=true;
+    Object.entries(REPORT_REASONS).forEach(([value,title])=>{
+      const option=document.createElement("option");option.value=value;option.textContent=title;select.append(option);
+    });
+    label.append(select);
+    const textLabel=node("label","","補足（任意・500文字まで）");
+    const textarea=document.createElement("textarea");textarea.maxLength=500;textarea.rows=2;
+    textarea.placeholder="問題の内容を簡単に説明してください";
+    textLabel.append(textarea);
+    const button=node("button","button button-quiet button-small","通報を送信");button.type="submit";
+    form.append(label,textLabel,button);
+    form.addEventListener("submit",event=>{event.preventDefault();void submitReport(post,details,form);});
+    details.append(form);return details;
+  }
   function postElement(post) {
     const article=node("article","post"),head=node("div","post-head");
     head.append(node("span","post-number","No."+post.id));
-    head.append(node("span","post-name",post.display_name||"名無しさん"));
+    head.append(node("span","post-name",post.display_name||"風吹けば名無し"));
     head.append(node("span","",dateText(post.created_at)));
     if(state.isAdmin){
       const remove=node("button","button button-quiet button-small post-delete","削除");remove.type="button";
@@ -133,7 +180,7 @@
       });
       head.append(remove);
     }
-    article.append(head,node("div","post-body",post.body));return article;
+    article.append(head,node("div","post-body",post.body),reportControls(post));return article;
   }
   async function loadPostPage(append) {
     if(!state.threadId)return;
@@ -190,6 +237,40 @@
     $("postCount").textContent=state.totalPosts+"件";
     if($("postList").lastElementChild)$("postList").lastElementChild.scrollIntoView({block:"nearest"});
   }
+  async function loadAdminReports() {
+    if(!state.isAdmin)return;
+    $("loadReportsButton").disabled=true;
+    const result=await state.supabase.rpc("ch31_admin_list_reports");
+    $("loadReportsButton").disabled=false;
+    const host=$("adminReportList");host.replaceChildren();
+    if(result.error){host.append(node("p","muted","通報を読み込めませんでした。"));return;}
+    const reports=result.data||[];
+    if(!reports.length){host.append(node("p","muted","通報はありません。"));return;}
+    reports.forEach(report=>{
+      const card=node("article","admin-report");
+      const heading=node("div","admin-report-heading");
+      heading.append(node("strong","",REPORT_REASONS[report.reason]||report.reason));
+      heading.append(node("span","muted",dateText(report.created_at)+" · "+report.status));
+      card.append(heading,node("p","admin-report-meta","スレッド: "+(report.thread_title||"削除済み")));
+      card.append(node("p","admin-report-body","投稿: "+(report.post_body||"")));
+      if(report.detail)card.append(node("p","admin-report-detail","補足: "+report.detail));
+      if(report.status==="open"){
+        const actions=node("div","admin-report-actions");
+        [["reviewed","確認済みにする"],["dismissed","対応不要として閉じる"]].forEach(([status,label])=>{
+          const button=node("button","button button-small",label);button.type="button";
+          button.addEventListener("click",async()=>{
+            button.disabled=true;
+            const update=await state.supabase.rpc("ch31_admin_update_report",{p_report_id:report.report_id,p_status:status});
+            if(update.error){button.disabled=false;notice("通報状態を更新できませんでした。","error");return;}
+            await loadAdminReports();
+          });
+          actions.append(button);
+        });
+        card.append(actions);
+      }
+      host.append(card);
+    });
+  }
   async function openThread(id,pushState) {
     const result=await state.supabase.from("ch31_threads")
       .select("id, title, created_at, updated_at").eq("id",id).maybeSingle();
@@ -200,9 +281,8 @@
     $("detailMeta").textContent="作成 "+dateText(state.thread.created_at)+" · 最終更新 "+dateText(state.thread.updated_at);
     $("postList").replaceChildren(node("div","empty-state","読み込み中…"));
     $("replyBody").value="";$("replyCharCount").textContent="0 / 2,000";
-    $("deleteThreadButton").hidden=!state.isAdmin;
-    if(pushState){const url=new URL(window.location.href);url.searchParams.set("thread",id);window.history.pushState({thread:id},"",url);}
     await loadPostPage(false);window.scrollTo({top:0,behavior:"smooth"});
+    if(pushState){const url=new URL(window.location.href);url.searchParams.set("thread",id);window.history.pushState({thread:id},"",url);}
   }
   function closeThread(pushState) {
     state.threadId=null;state.thread=null;$("detailView").hidden=true;$("listView").hidden=false;
@@ -217,27 +297,51 @@
     closeThread(true);notice("スレッドを削除しました。","success");
   }
   async function createThread(event) {
-    event.preventDefault();if(!state.user||state.busy)return;
+    event.preventDefault();if(state.busy)return;
     const title=$("threadTitle").value.trim(),body=$("threadBody").value.trim();
     if(!title||!body){notice("タイトルと最初の投稿を入力してください。","error");return;}
     state.busy=true;$("createThreadButton").disabled=true;$("createThreadButton").textContent="作成中…";
-    const result=await state.supabase.rpc("ch31_create_thread",{
-      p_title:title,p_body:body,p_show_nickname:$("threadShowNickname").checked
-    });
+    let threadId=null, error=null;
+    if(state.user){
+      const result=await state.supabase.rpc("ch31_create_thread",{p_title:title,p_body:body,p_show_nickname:false});
+      threadId=result.data;error=result.error;
+    }else{
+      const result=await state.supabase.functions.invoke("ch31-guest-post",{body:{action:"create_thread",title,body}});
+      threadId=result.data&&result.data.threadId;error=result.error;
+    }
     state.busy=false;$("createThreadButton").disabled=false;$("createThreadButton").textContent="作成して投稿";
-    if(result.error||!result.data){notice(errorText(result.error),"error");return;}
+    if(error||!threadId){
+      const message=String(error&&error.message||"");
+      notice(message.includes("429")||message.includes("RATE_LIMITED")
+        ?"10分あたりのスレッド作成上限（6件）に達しました。"
+        :errorText(error),"error");return;
+    }
     $("threadForm").reset();$("threadForm").hidden=true;$("openComposerButton").hidden=false;
-    notice("スレッドを作成しました。","success");await openThread(result.data,true);
+    notice("スレッドを作成しました。","success");await openThread(threadId,true);
   }
   async function createReply(event) {
-    event.preventDefault();if(!state.user||!state.threadId||state.busy)return;
+    event.preventDefault();if(!state.threadId||state.busy)return;
     const body=$("replyBody").value.trim();if(!body){notice("返信内容を入力してください。","error");return;}
     state.busy=true;$("replyButton").disabled=true;
-    const result=await state.supabase.from("ch31_posts").insert({
-      thread_id:state.threadId,show_nickname:$("replyShowNickname").checked,body
-    });
+    let error=null;
+    if(state.user){
+      const result=await state.supabase.from("ch31_posts").insert({
+        thread_id:state.threadId,show_nickname:false,body
+      });
+      error=result.error;
+    }else{
+      const result=await state.supabase.functions.invoke("ch31-guest-post",{
+        body:{action:"create_reply",threadId:state.threadId,body}
+      });
+      error=result.error;
+    }
     state.busy=false;$("replyButton").disabled=false;
-    if(result.error){notice(errorText(result.error),"error");return;}
+    if(error){
+      const message=String(error.message||"");
+      notice(message.includes("429")||message.includes("RATE_LIMITED")
+        ?"10分あたりの返信上限（300件）に達しました。"
+        :errorText(error),"error");return;
+    }
     $("replyBody").value="";$("replyCharCount").textContent="0 / 2,000";
     await refreshNewPosts();notice("返信を投稿しました。","success");
   }
@@ -271,6 +375,7 @@
       catch(_){notice("コピーできませんでした。アドレス欄からコピーしてください。","error");}
     });
     $("deleteThreadButton").addEventListener("click",deleteThread);
+    $("loadReportsButton").addEventListener("click",()=>{void loadAdminReports();});
     $("logoutButton").addEventListener("click",async()=>{
       $("logoutButton").disabled=true;const result=await state.supabase.auth.signOut();$("logoutButton").disabled=false;
       if(result.error)notice("ログアウトに失敗しました。","error");else notice("ログアウトしました。","success");
@@ -290,15 +395,17 @@
     window.__mhnSupabaseClient=state.supabase;bindEvents();
     const session=await state.supabase.auth.getSession();
     state.user=session.data&&session.data.session?session.data.session.user:null;
-    await loadProfile();updateAuthUI();
+    await loadProfile();
     state.supabase.auth.onAuthStateChange((_event,newSession)=>{
       window.setTimeout(async()=>{
         state.user=newSession?newSession.user:null;await loadProfile();
+        if(state.isAdmin)void loadAdminReports();
         if(state.threadId)await reloadPosts();else await loadThreads(true);
       },0);
     });
     const requested=new URLSearchParams(window.location.search).get("thread");
     if(requested)await openThread(requested,false);else await loadThreads(true);
+    if(state.isAdmin)void loadAdminReports();
     state.timer=window.setInterval(()=>{
       if(document.hidden||!state.supabase)return;
       if(state.threadId)void refreshNewPosts();else void loadThreads(true);
