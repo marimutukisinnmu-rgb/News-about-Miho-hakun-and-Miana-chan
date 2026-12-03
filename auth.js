@@ -40,7 +40,9 @@
     accountPanel.hidden = !user;
     if (!user) return;
     accountEmail.textContent = user.email || "メールアドレスは公開されていません";
-    const name = user.user_metadata && (user.user_metadata.display_name || user.user_metadata.full_name);
+    const candidate = user.user_metadata && (user.user_metadata.display_name || user.user_metadata.full_name);
+    const name = typeof candidate === "string" && candidate.length <= 40 &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(candidate.trim()) ? candidate.trim() : "";
     accountName.textContent = name ? "表示名: " + name : "表示名は未設定です";
   }
   function explainError(error) {
