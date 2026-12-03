@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7fb">
+  <meta name="description" content="MHNの31ch掲示板。スレッドを読んだり、ログインして投稿したりできます。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://ewiurxmmomtcjfvjfpus.supabase.co; form-action 'self';">
+  <title>31ch｜MHN掲示板</title>
+  <link rel="stylesheet" href="styles.css?v=1">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.js" defer></script>
+  <script src="app.js?v=1" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="31chトップ">
+        <span class="brand-mark">31</span>
+        <span><strong>31ch</strong><small>MHN COMMUNITY BOARD</small></span>
+      </a>
+      <nav class="site-nav" aria-label="サイトメニュー">
+        <a href="../index.html">MHNトップ</a>
+        <a href="../history.html">ニュース履歴</a>
+        <a href="index.html" aria-current="page">31ch掲示板</a>
+        <a href="../auth.html">アカウント</a>
+      </nav>
+      <div class="account-area">
+        <span id="accountState" class="account-state">接続中…</span>
+        <a id="authLink" class="button button-small" href="../auth.html">ログイン</a>
+        <button id="logoutButton" class="button button-small button-quiet" type="button" hidden>ログアウト</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="welcome">
+      <div>
+        <p class="eyebrow">MHN COMMUNITY</p>
+        <h1>31ch <span>掲示板</span></h1>
+        <p class="welcome-copy">話題を立てて、返信して、みんなで話そう。</p>
+      </div>
+      <div class="welcome-side">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>公開スレッド</span>
+        <span class="welcome-divider">·</span>
+        <span>閲覧はログイン不要</span>
+      </div>
+    </section>
+
+    <div id="globalNotice" class="notice" role="status" aria-live="polite">掲示板に接続しています…</div>
+
+    <section id="listView" class="view">
+      <div class="toolbar panel">
+        <div class="toolbar-heading">
+          <div><p class="eyebrow">THREADS</p><h2>スレッド一覧</h2></div>
+          <button id="refreshButton" class="button button-quiet" type="button">↻ 更新</button>
+        </div>
+        <form id="searchForm" class="search-row">
+          <label class="visually-hidden" for="searchInput">スレッドを検索</label>
+          <input id="searchInput" type="search" maxlength="80" placeholder="スレッド名で検索">
+          <button class="button button-primary" type="submit">検索</button>
+          <button id="clearSearchButton" class="button button-quiet" type="button">クリア</button>
+        </form>
+        <div class="list-summary"><span id="threadCount">読み込み中…</span><span class="sort-label">更新が新しい順</span></div>
+        <div id="threadList" class="thread-list" aria-live="polite">
+          <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+        </div>
+        <div class="list-footer"><button id="moreThreadsButton" class="button button-quiet" type="button" hidden>さらに表示</button></div>
+      </div>
+
+      <aside class="compose-card panel">
+        <div class="compose-heading">
+          <div><p class="eyebrow">START A TOPIC</p><h2>新しいスレッド</h2></div>
+          <span class="compose-icon" aria-hidden="true">＋</span>
+        </div>
+        <p class="muted">新しい話題を作って、最初の投稿を書こう。</p>
+        <div id="composerLoginNote" class="login-note">スレッドの作成にはログインが必要です。<a href="../auth.html">MHNアカウントにログイン</a>してください。</div>
+        <button id="openComposerButton" class="button button-primary button-wide" type="button" hidden>スレッドを作成する</button>
+        <form id="threadForm" class="form-stack" hidden>
+          <label for="threadTitle">スレッドタイトル <span>必須・120文字まで</span></label>
+          <input id="threadTitle" maxlength="120" required placeholder="話したいテーマを書いてね">
+          <label for="threadBody">最初の投稿 <span>必須・2,000文字まで</span></label>
+          <textarea id="threadBody" maxlength="2000" required rows="5" placeholder="ここから会話を始めよう"></textarea>
+          <label class="check-row"><input id="threadShowNickname" type="checkbox"><span>プロフィールの表示名を投稿に表示する</span></label>
+          <p id="threadNicknameHint" class="field-hint">チェックしない場合は「名無しさん」として投稿されます。</p>
+          <div class="form-actions">
+            <button id="cancelComposerButton" class="button button-quiet" type="button">キャンセル</button>
+            <button id="createThreadButton" class="button button-primary" type="submit">作成して投稿</button>
+          </div>
+        </form>
+      </aside>
+    </section>
+
+    <section id="detailView" class="view" hidden>
+      <div class="detail-column">
+        <button id="backButton" class="back-link" type="button">← スレッド一覧へ戻る</button>
+        <article class="panel thread-detail">
+          <div class="detail-topline">
+            <span class="eyebrow">THREAD</span>
+            <div class="detail-actions">
+              <button id="copyLinkButton" class="button button-quiet button-small" type="button">リンクをコピー</button>
+              <button id="deleteThreadButton" class="button button-quiet button-small" type="button" hidden>スレッドを削除</button>
+            </div>
+          </div>
+          <h2 id="detailTitle" class="detail-title"></h2>
+          <p id="detailMeta" class="detail-meta"></p>
+          <div id="postList" class="post-list" aria-live="polite"></div>
+          <div class="older-row">
+            <button id="olderPostsButton" class="button button-quiet" type="button" hidden>次の100件を読み込む</button>
+            <span id="postCount" class="muted"></span>
+          </div>
+        </article>
+
+        <section class="panel reply-panel">
+          <p class="eyebrow">REPLY</p><h2>返信する</h2>
+          <div id="replyLoginNote" class="login-note">返信にはログインが必要です。<a href="../auth.html">ログインはこちら</a>。</div>
+          <form id="replyForm" class="form-stack" hidden>
+            <label for="replyBody">返信内容 <span>2,000文字まで</span></label>
+            <textarea id="replyBody" maxlength="2000" rows="5" required placeholder="返信を書いてね"></textarea>
+            <label class="check-row"><input id="replyShowNickname" type="checkbox"><span>プロフィールの表示名を表示する</span></label>
+            <p id="replyNicknameHint" class="field-hint">チェックしない場合は「名無しさん」として投稿されます。</p>
+            <div class="form-actions"><span id="replyCharCount" class="muted">0 / 2,000</span><button id="replyButton" class="button button-primary" type="submit">返信を投稿</button></div>
+          </form>
+        </section>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <p>31chはMHNの掲示板機能です。投稿内容は公開されます。</p>
+      <p>メールアドレス・住所・電話番号・パスワードなどの個人情報は投稿しないでください。</p>
+      <a href="../index.html">MHNトップへ戻る</a>
+    </footer>
+  </main>
+</body>
+</html>
