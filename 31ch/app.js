@@ -6,7 +6,7 @@
   const $ = (id) => document.getElementById(id);
   const state = {
     supabase:null,user:null,profile:null,isAdmin:false,threadId:null,thread:null,
-    postsLoaded:0,totalPosts:0,lastPostId:null,threadOffset:0,threadTotal:0,
+    postsLoaded:0,totalPosts:0,lastPostId:null,oldestPostId:null,threadOffset:0,threadTotal:0,
     searchTerm:"",busy:false,timer:null
   };
 
@@ -42,7 +42,14 @@
     $("authLink").hidden=signed;$("logoutButton").hidden=!signed;
     $("composerLoginNote").hidden=signed;$("openComposerButton").hidden=!signed;
     $("replyLoginNote").hidden=signed;$("replyForm").hidden=!signed;
+    $("profileBox").hidden=!signed;
     $("deleteThreadButton").hidden=!state.isAdmin;
+    if(document.activeElement!==$("profileNameInput")){
+      $("profileNameInput").value=state.profile&&state.profile.display_name||"";
+    }
+    $("profileStatus").textContent=state.profile&&state.profile.display_name
+      ?"現在の表示名："+state.profile.display_name
+      :"表示名は未設定です。匿名投稿が初期状態です。";
     const profileName=state.profile&&state.profile.display_name;
     $("threadNicknameHint").textContent=profileName?"表示名："+profileName:"表示名が未設定のため、チェックしても「名無しさん」で投稿されます。";
     $("replyNicknameHint").textContent=profileName?"表示名："+profileName:"表示名が未設定のため、チェックしても「名無しさん」で投稿されます。";
@@ -54,6 +61,21 @@
       if(!result.error){state.profile=result.data||null;state.isAdmin=Boolean(state.profile&&state.profile.role==="admin");}
     }
     updateAuthUI();
+  }
+  async function saveProfile(event) {
+    event.preventDefault();
+    if(!state.user)return;
+    const value=$("profileNameInput").value.normalize("NFC").trim();
+    if(value.length>40){notice("表示名は40文字以内にしてください。","error");return;}
+    $("saveProfileButton").disabled=true;
+    const result=await state.supabase.from("profiles")
+      .update({display_name:value||null}).eq("id",state.user.id);
+    $("saveProfileButton").disabled=false;
+    if(result.error){notice("表示名を保存できませんでした。プロフィール設定を確認してください。","error");return;}
+    if(!state.profile)state.profile={role:"user"};
+    state.profile.display_name=value||null;
+    updateAuthUI();
+    notice(value?"表示名を保存しました。投稿時に表示を選べます。":"表示名を消去しました。今後は名無しさんとして投稿されます。","success");
   }
   function threadCard(thread,index) {
     const card=node("article","thread-card");
@@ -112,15 +134,27 @@
   }
   async function loadPostPage(append) {
     if(!state.threadId)return;
-    const start=append?state.postsLoaded:0;
-    const result=await state.supabase.from("ch31_posts")
+    let query=state.supabase.from("ch31_posts")
       .select("id, thread_id, display_name, body, created_at",append?{}:{count:"exact"})
-      .eq("thread_id",state.threadId).order("id",{ascending:true})
-      .range(start,start+POST_PAGE_SIZE-1);
+      .eq("thread_id",state.threadId);
+    if(append&&state.oldestPostId!==null){
+      query=query.lt("id",state.oldestPostId).order("id",{ascending:false}).limit(POST_PAGE_SIZE);
+    }else{
+      query=query.order("id",{ascending:false}).limit(POST_PAGE_SIZE);
+    }
+    const result=await query;
     if(result.error){notice("投稿を読み込めませんでした。","error");if(!append)$("postList").replaceChildren(node("div","empty-state",errorText(result.error)));return;}
-    const posts=result.data||[];
-    if(!append){$("postList").replaceChildren();state.postsLoaded=0;state.totalPosts=result.count||posts.length;state.lastPostId=null;}
-    posts.forEach(post=>{$("postList").append(postElement(post));state.lastPostId=post.id;});
+    const posts=(result.data||[]).slice().reverse();
+    if(!append){
+      $("postList").replaceChildren();state.postsLoaded=0;state.totalPosts=result.count||posts.length;
+      state.lastPostId=posts.length?posts[posts.length-1].id:null;
+      state.oldestPostId=posts.length?posts[0].id:null;
+    }else if(posts.length){
+      const fragment=document.createDocumentFragment();
+      posts.forEach(post=>fragment.append(postElement(post)));
+      $("postList").insertBefore(fragment,$("postList").firstChild);
+      state.oldestPostId=posts[0].id;
+    }
     state.postsLoaded+=posts.length;
     $("postCount").textContent=state.totalPosts+"件";
     $("olderPostsButton").hidden=state.postsLoaded>=state.totalPosts||posts.length===0;
@@ -129,12 +163,12 @@
     if(!state.threadId)return;
     const result=await state.supabase.from("ch31_posts")
       .select("id, thread_id, display_name, body, created_at",{count:"exact"})
-      .eq("thread_id",state.threadId).order("id",{ascending:true})
-      .range(0,Math.max(POST_PAGE_SIZE-1,state.postsLoaded-1));
+      .eq("thread_id",state.threadId).order("id",{ascending:false}).limit(POST_PAGE_SIZE);
     if(result.error){notice("投稿を再読み込みできませんでした。","error");return;}
-    const posts=result.data||[];
+    const posts=(result.data||[]).slice().reverse();
     $("postList").replaceChildren(...posts.map(postElement));
     state.postsLoaded=posts.length;state.totalPosts=result.count||posts.length;
+    state.oldestPostId=posts.length?posts[0].id:null;
     state.lastPostId=posts.length?posts[posts.length-1].id:null;
     $("postCount").textContent=state.totalPosts+"件";
     $("olderPostsButton").hidden=state.postsLoaded>=state.totalPosts;
@@ -157,7 +191,7 @@
     const result=await state.supabase.from("ch31_threads")
       .select("id, title, created_at, updated_at").eq("id",id).maybeSingle();
     if(result.error||!result.data){notice("指定されたスレッドが見つかりません。","error");return;}
-    state.threadId=id;state.thread=result.data;state.postsLoaded=0;state.totalPosts=0;state.lastPostId=null;
+    state.threadId=id;state.thread=result.data;state.postsLoaded=0;state.totalPosts=0;state.lastPostId=null;state.oldestPostId=null;
     $("listView").hidden=true;$("detailView").hidden=false;
     $("detailTitle").textContent=state.thread.title;
     $("detailMeta").textContent="作成 "+dateText(state.thread.created_at)+" · 最終更新 "+dateText(state.thread.updated_at);
@@ -222,6 +256,7 @@
       $("threadForm").reset();$("threadForm").hidden=true;$("openComposerButton").hidden=false;
     });
     $("threadForm").addEventListener("submit",createThread);
+    $("profileForm").addEventListener("submit",saveProfile);
     $("replyForm").addEventListener("submit",createReply);
     $("replyBody").addEventListener("input",()=>{
       $("replyCharCount").textContent=$("replyBody").value.length.toLocaleString("ja-JP")+" / 2,000";
