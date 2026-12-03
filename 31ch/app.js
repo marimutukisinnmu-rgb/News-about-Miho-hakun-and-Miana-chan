@@ -14,7 +14,7 @@
   const state = {
     supabase:null,user:null,profile:null,isAdmin:false,threadId:null,thread:null,
     postsLoaded:0,totalPosts:0,lastPostId:null,oldestPostId:null,threadOffset:0,threadTotal:0,
-    searchTerm:"",busy:false,timer:null,canManageThread:false,myPostIds:new Set()
+    searchTerm:"",busy:false,timer:null,canManageThread:false,myPostIds:new Set(),enterSends:false
   };
 
   function notice(message, kind) {
@@ -57,6 +57,42 @@
     if(code==="23514")return "入力内容が投稿ルールに合っていません。文字数などを確認してください。";
     if(code==="PGRST116")return "対象のスレッドが見つかりません。";
     return "処理に失敗しました。ネットワークを確認して、もう一度お試しください。";
+  }
+  function syncEnterModeControls() {
+    const mode=state.enterSends;
+    [
+      ["threadEnterSends","threadEnterModeText","threadEnterModeHint"],
+      ["replyEnterSends","replyEnterModeText","replyEnterModeHint"]
+    ].forEach(([checkboxId,textId,hintId])=>{
+      const checkbox=$(checkboxId);
+      if(checkbox)checkbox.checked=mode;
+      const status=$(textId),hint=$(hintId);
+      if(status)status.textContent=mode?"送信モード":"改行モード";
+      if(hint)hint.textContent=mode
+        ?"Enter：送信 ／ Shift+Enter：改行"
+        :"Enter：改行 ／ Shift+Enter：送信";
+    });
+  }
+  function setupEnterMode() {
+    try{state.enterSends=window.localStorage.getItem("mhn31_enter_sends")==="1";}catch(_){}
+    syncEnterModeControls();
+    [
+      ["threadEnterSends","threadBody"],
+      ["replyEnterSends","replyBody"]
+    ].forEach(([checkboxId,textareaId])=>{
+      $(checkboxId).addEventListener("change",event=>{
+        state.enterSends=event.currentTarget.checked;
+        try{window.localStorage.setItem("mhn31_enter_sends",state.enterSends?"1":"0");}catch(_){}
+        syncEnterModeControls();
+      });
+      $(textareaId).addEventListener("keydown",event=>{
+        if(event.key!=="Enter"||event.altKey||event.ctrlKey||event.metaKey||event.isComposing||event.keyCode===229)return;
+        const shouldSubmit=state.enterSends!==event.shiftKey;
+        if(!shouldSubmit)return;
+        event.preventDefault();
+        if(event.currentTarget.form)event.currentTarget.form.requestSubmit();
+      });
+    });
   }
   function updateAuthUI() {
     const signed=Boolean(state.user);
@@ -386,7 +422,7 @@
         ?"10分あたりのスレッド作成上限（6件）に達しました。"
         :errorText(error),"error");return;
     }
-    $("threadForm").reset();$("threadForm").hidden=true;$("openComposerButton").hidden=false;
+    $("threadForm").reset();syncEnterModeControls();$("threadForm").hidden=true;$("openComposerButton").hidden=false;
     notice("スレッドを作成しました。","success");await openThread(threadId,true);
   }
   async function createReply(event) {
@@ -417,6 +453,7 @@
     await refreshNewPosts();notice("返信を投稿しました。","success");
   }
   function bindEvents() {
+    setupEnterMode();
     $("searchForm").addEventListener("submit",event=>{
       event.preventDefault();state.searchTerm=$("searchInput").value.trim().slice(0,80);void loadThreads(true);
     });
@@ -431,7 +468,7 @@
       $("threadForm").hidden=false;$("openComposerButton").hidden=true;$("threadTitle").focus();
     });
     $("cancelComposerButton").addEventListener("click",()=>{
-      $("threadForm").reset();$("threadForm").hidden=true;$("openComposerButton").hidden=false;
+      $("threadForm").reset();syncEnterModeControls();$("threadForm").hidden=true;$("openComposerButton").hidden=false;
     });
     $("threadForm").addEventListener("submit",createThread);
     $("profileForm").addEventListener("submit",saveProfile);
