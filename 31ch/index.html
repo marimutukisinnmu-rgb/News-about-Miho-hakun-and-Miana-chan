@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f7fb">
-  <meta name="description" content="MHNの31ch掲示板。スレッドを読んだり、ログインして投稿したりできます。">
+  <meta name="description" content="MHNの31ch掲示板。ログインなしでもスレッド作成・返信ができます。">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://ewiurxmmomtcjfvjfpus.supabase.co; form-action 'self';">
   <title>31ch｜MHN掲示板</title>
   <link rel="stylesheet" href="styles.css?v=2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.js" defer></script>
-  <script src="app.js?v=2" defer></script>
+  <script src="app.js?v=3" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -74,7 +74,7 @@
           <span class="compose-icon" aria-hidden="true">＋</span>
         </div>
         <p class="muted">新しい話題を作って、最初の投稿を書こう。</p>
-        <div id="composerLoginNote" class="login-note">スレッドの作成にはログインが必要です。<a href="../auth.html">MHNアカウントにログイン</a>してください。</div>
+        <div id="composerLoginNote" class="login-note">ログインなしで投稿できます。未ログイン投稿は「風吹けば名無し」と表示されます。</div>
         <div id="profileBox" class="profile-box" hidden>
           <form id="profileForm" class="form-stack">
             <label for="profileNameInput">投稿用の表示名 <span>任意・40文字まで</span></label>
@@ -85,20 +85,25 @@
             </div>
           </form>
         </div>
-        <button id="openComposerButton" class="button button-primary button-wide" type="button" hidden>スレッドを作成する</button>
+        <button id="openComposerButton" class="button button-primary button-wide" type="button">スレッドを作成する</button>
         <form id="threadForm" class="form-stack" hidden>
           <label for="threadTitle">スレッドタイトル <span>必須・120文字まで</span></label>
           <input id="threadTitle" maxlength="120" required placeholder="話したいテーマを書いてね">
           <label for="threadBody">最初の投稿 <span>必須・2,000文字まで</span></label>
           <textarea id="threadBody" maxlength="2000" required rows="5" placeholder="ここから会話を始めよう"></textarea>
-          <label class="check-row"><input id="threadShowNickname" type="checkbox"><span>プロフィールの表示名を投稿に表示する</span></label>
-          <p id="threadNicknameHint" class="field-hint">チェックしない場合は「名無しさん」として投稿されます。</p>
           <div class="form-actions">
             <button id="cancelComposerButton" class="button button-quiet" type="button">キャンセル</button>
             <button id="createThreadButton" class="button button-primary" type="submit">作成して投稿</button>
           </div>
         </form>
       </aside>
+      <section id="adminReportsBox" class="panel admin-reports" hidden>
+        <div class="toolbar-heading">
+          <div><p class="eyebrow">MODERATION</p><h2>通報一覧（管理者）</h2></div>
+          <button id="loadReportsButton" class="button button-quiet" type="button">通報を更新</button>
+        </div>
+        <div id="adminReportList" class="admin-report-list"><p class="muted">通報一覧を読み込んでください。</p></div>
+      </section>
     </section>
 
     <section id="detailView" class="view" hidden>
@@ -123,8 +128,8 @@
 
         <section class="panel reply-panel">
           <p class="eyebrow">REPLY</p><h2>返信する</h2>
-          <div id="replyLoginNote" class="login-note">返信にはログインが必要です。<a href="../auth.html">ログインはこちら</a>。</div>
-          <form id="replyForm" class="form-stack" hidden>
+          <div id="replyLoginNote" class="login-note">ログインなしでも返信できます。未ログイン投稿は「風吹けば名無し」と表示されます。</div>
+          <form id="replyForm" class="form-stack">
             <label for="replyBody">返信内容 <span>2,000文字まで</span></label>
             <textarea id="replyBody" maxlength="2000" rows="5" required placeholder="返信を書いてね"></textarea>
             <label class="check-row"><input id="replyShowNickname" type="checkbox"><span>プロフィールの表示名を表示する</span></label>
@@ -136,7 +141,7 @@
     </section>
 
     <footer class="page-footer">
-      <p>31chはMHNの掲示板機能です。投稿内容は公開されます。</p>
+      <p>31chはMHNの公開掲示板です。ログインなしでも投稿できます。</p>
       <p>メールアドレス・住所・電話番号・パスワードなどの個人情報は投稿しないでください。</p>
       <a href="../index.html">MHNトップへ戻る</a>
     </footer>
