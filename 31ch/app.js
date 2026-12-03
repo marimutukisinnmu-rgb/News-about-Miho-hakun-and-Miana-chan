@@ -1,0 +1,270 @@
+(() => {
+  "use strict";
+  const SUPABASE_URL = "https://ewiurxmmomtcjfvjfpus.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_nvWYS-dOfApdIClbRV0A1Q_9UgaPM90";
+  const THREAD_PAGE_SIZE = 30, POST_PAGE_SIZE = 100, REFRESH_MS = 20000;
+  const $ = (id) => document.getElementById(id);
+  const state = {
+    supabase:null,user:null,profile:null,isAdmin:false,threadId:null,thread:null,
+    postsLoaded:0,totalPosts:0,lastPostId:null,threadOffset:0,threadTotal:0,
+    searchTerm:"",busy:false,timer:null
+  };
+
+  function notice(message, kind) {
+    const box=$("globalNotice"); box.textContent=message;
+    box.className="notice"+(kind?" "+kind:"");
+  }
+  function dateText(value) {
+    const date=new Date(value);
+    return Number.isNaN(date.getTime())?"日時不明":new Intl.DateTimeFormat("ja-JP",{
+      year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"
+    }).format(date);
+  }
+  function node(tag, className, text) {
+    const item=document.createElement(tag);
+    if(className)item.className=className;
+    if(text!==undefined)item.textContent=String(text);
+    return item;
+  }
+  function errorText(error) {
+    const msg=String(error&&error.message||""), code=String(error&&error.code||"");
+    if(msg.includes("RATE_LIMITED"))return "投稿が続いています。10分ほど待ってから、もう一度投稿してください。";
+    if(msg.includes("AUTHENTICATION_REQUIRED")||code==="42501")return "ログイン状態を確認できません。もう一度ログインしてください。";
+    if(msg.includes("INVALID_THREAD_TITLE"))return "タイトルは1〜120文字で入力してください。";
+    if(msg.includes("INVALID_POST_BODY"))return "本文は1〜2,000文字で入力してください。";
+    if(code==="23514")return "入力内容が投稿ルールに合っていません。文字数などを確認してください。";
+    if(code==="PGRST116")return "対象のスレッドが見つかりません。";
+    return "処理に失敗しました。ネットワークを確認して、もう一度お試しください。";
+  }
+  function updateAuthUI() {
+    const signed=Boolean(state.user);
+    $("accountState").textContent=signed?(state.profile&&state.profile.display_name||"ログイン中"):"閲覧モード";
+    $("authLink").hidden=signed;$("logoutButton").hidden=!signed;
+    $("composerLoginNote").hidden=signed;$("openComposerButton").hidden=!signed;
+    $("replyLoginNote").hidden=signed;$("replyForm").hidden=!signed;
+    $("deleteThreadButton").hidden=!state.isAdmin;
+    const profileName=state.profile&&state.profile.display_name;
+    $("threadNicknameHint").textContent=profileName?"表示名："+profileName:"表示名が未設定のため、チェックしても「名無しさん」で投稿されます。";
+    $("replyNicknameHint").textContent=profileName?"表示名："+profileName:"表示名が未設定のため、チェックしても「名無しさん」で投稿されます。";
+  }
+  async function loadProfile() {
+    state.profile=null;state.isAdmin=false;
+    if(state.user){
+      const result=await state.supabase.from("profiles").select("display_name, role").eq("id",state.user.id).maybeSingle();
+      if(!result.error){state.profile=result.data||null;state.isAdmin=Boolean(state.profile&&state.profile.role==="admin");}
+    }
+    updateAuthUI();
+  }
+  function threadCard(thread,index) {
+    const card=node("article","thread-card");
+    card.append(node("span","thread-number",index+1+state.threadOffset));
+    const main=node("div","thread-main");
+    const open=node("button","thread-open",thread.title);open.type="button";
+    open.addEventListener("click",()=>{void openThread(thread.id,true);});
+    const meta=node("div","thread-meta");
+    meta.append(node("span","","最終更新 "+dateText(thread.updated_at||thread.created_at)));
+    meta.append(node("span","","作成 "+dateText(thread.created_at)));
+    main.append(open,meta);card.append(main);return card;
+  }
+  async function loadThreads(reset) {
+    if(!state.supabase||state.threadId)return;
+    if(reset)state.threadOffset=0;
+    $("refreshButton").disabled=true;
+    if(reset)$("threadList").replaceChildren(node("div","empty-state","読み込み中…"));
+    let query=state.supabase.from("ch31_threads")
+      .select("id, title, created_at, updated_at",{count:"exact"})
+      .order("updated_at",{ascending:false})
+      .range(state.threadOffset,state.threadOffset+THREAD_PAGE_SIZE-1);
+    if(state.searchTerm)query=query.ilike("title","%"+state.searchTerm.replace(/[%_]/g,"")+"%");
+    const result=await query;$("refreshButton").disabled=false;
+    if(result.error){
+      $("threadList").replaceChildren(node("div","empty-state",errorText(result.error)));
+      notice("スレッドを読み込めませんでした。接続設定を確認してください。","error");return;
+    }
+    const threads=result.data||[];state.threadTotal=result.count||0;
+    if(reset)$("threadList").replaceChildren();
+    threads.forEach((thread,index)=>$("threadList").append(threadCard(thread,index)));
+    if(state.threadOffset===0&&threads.length===0){
+      $("threadList").append(node("div","empty-state",state.searchTerm?"検索に一致するスレッドはありません。":"まだスレッドはありません。最初の話題を作ってみよう！"));
+    }
+    state.threadOffset+=threads.length;
+    $("threadCount").textContent=state.threadTotal+"件のスレッド";
+    $("moreThreadsButton").hidden=state.threadOffset>=state.threadTotal||threads.length===0;
+    notice("掲示板に接続しています。20秒ごとに新着を確認します。","success");
+  }
+  function postElement(post) {
+    const article=node("article","post"),head=node("div","post-head");
+    head.append(node("span","post-number","No."+post.id));
+    head.append(node("span","post-name",post.display_name||"名無しさん"));
+    head.append(node("span","",dateText(post.created_at)));
+    if(state.isAdmin){
+      const remove=node("button","button button-quiet button-small post-delete","削除");remove.type="button";
+      remove.addEventListener("click",async()=>{
+        if(!window.confirm("この投稿を削除しますか？"))return;
+        remove.disabled=true;
+        const result=await state.supabase.from("ch31_posts").delete().eq("id",post.id);
+        if(result.error){notice(errorText(result.error),"error");remove.disabled=false;return;}
+        await reloadPosts();notice("投稿を削除しました。","success");
+      });
+      head.append(remove);
+    }
+    article.append(head,node("div","post-body",post.body));return article;
+  }
+  async function loadPostPage(append) {
+    if(!state.threadId)return;
+    const start=append?state.postsLoaded:0;
+    const result=await state.supabase.from("ch31_posts")
+      .select("id, thread_id, display_name, body, created_at",append?{}:{count:"exact"})
+      .eq("thread_id",state.threadId).order("id",{ascending:true})
+      .range(start,start+POST_PAGE_SIZE-1);
+    if(result.error){notice("投稿を読み込めませんでした。","error");if(!append)$("postList").replaceChildren(node("div","empty-state",errorText(result.error)));return;}
+    const posts=result.data||[];
+    if(!append){$("postList").replaceChildren();state.postsLoaded=0;state.totalPosts=result.count||posts.length;state.lastPostId=null;}
+    posts.forEach(post=>{$("postList").append(postElement(post));state.lastPostId=post.id;});
+    state.postsLoaded+=posts.length;
+    $("postCount").textContent=state.totalPosts+"件";
+    $("olderPostsButton").hidden=state.postsLoaded>=state.totalPosts||posts.length===0;
+  }
+  async function reloadPosts() {
+    if(!state.threadId)return;
+    const result=await state.supabase.from("ch31_posts")
+      .select("id, thread_id, display_name, body, created_at",{count:"exact"})
+      .eq("thread_id",state.threadId).order("id",{ascending:true})
+      .range(0,Math.max(POST_PAGE_SIZE-1,state.postsLoaded-1));
+    if(result.error){notice("投稿を再読み込みできませんでした。","error");return;}
+    const posts=result.data||[];
+    $("postList").replaceChildren(...posts.map(postElement));
+    state.postsLoaded=posts.length;state.totalPosts=result.count||posts.length;
+    state.lastPostId=posts.length?posts[posts.length-1].id:null;
+    $("postCount").textContent=state.totalPosts+"件";
+    $("olderPostsButton").hidden=state.postsLoaded>=state.totalPosts;
+  }
+  async function refreshNewPosts() {
+    if(!state.threadId||state.lastPostId===null)return;
+    const result=await state.supabase.from("ch31_posts")
+      .select("id, thread_id, display_name, body, created_at")
+      .eq("thread_id",state.threadId).gt("id",state.lastPostId)
+      .order("id",{ascending:true}).limit(100);
+    if(result.error||!result.data||!result.data.length)return;
+    result.data.forEach(post=>{
+      $("postList").append(postElement(post));state.lastPostId=post.id;
+      state.postsLoaded+=1;state.totalPosts+=1;
+    });
+    $("postCount").textContent=state.totalPosts+"件";
+    if($("postList").lastElementChild)$("postList").lastElementChild.scrollIntoView({block:"nearest"});
+  }
+  async function openThread(id,pushState) {
+    const result=await state.supabase.from("ch31_threads")
+      .select("id, title, created_at, updated_at").eq("id",id).maybeSingle();
+    if(result.error||!result.data){notice("指定されたスレッドが見つかりません。","error");return;}
+    state.threadId=id;state.thread=result.data;state.postsLoaded=0;state.totalPosts=0;state.lastPostId=null;
+    $("listView").hidden=true;$("detailView").hidden=false;
+    $("detailTitle").textContent=state.thread.title;
+    $("detailMeta").textContent="作成 "+dateText(state.thread.created_at)+" · 最終更新 "+dateText(state.thread.updated_at);
+    $("postList").replaceChildren(node("div","empty-state","読み込み中…"));
+    $("replyBody").value="";$("replyCharCount").textContent="0 / 2,000";
+    $("deleteThreadButton").hidden=!state.isAdmin;
+    if(pushState){const url=new URL(window.location.href);url.searchParams.set("thread",id);window.history.pushState({thread:id},"",url);}
+    await loadPostPage(false);window.scrollTo({top:0,behavior:"smooth"});
+  }
+  function closeThread(pushState) {
+    state.threadId=null;state.thread=null;$("detailView").hidden=true;$("listView").hidden=false;
+    if(pushState){const url=new URL(window.location.href);url.searchParams.delete("thread");window.history.pushState({},"",url);}
+    void loadThreads(true);window.scrollTo({top:0,behavior:"smooth"});
+  }
+  async function deleteThread() {
+    if(!state.isAdmin||!state.threadId)return;
+    if(!window.confirm("このスレッドとすべての返信を削除しますか？この操作は取り消せません。"))return;
+    const result=await state.supabase.from("ch31_threads").delete().eq("id",state.threadId);
+    if(result.error){notice(errorText(result.error),"error");return;}
+    closeThread(true);notice("スレッドを削除しました。","success");
+  }
+  async function createThread(event) {
+    event.preventDefault();if(!state.user||state.busy)return;
+    const title=$("threadTitle").value.trim(),body=$("threadBody").value.trim();
+    if(!title||!body){notice("タイトルと最初の投稿を入力してください。","error");return;}
+    state.busy=true;$("createThreadButton").disabled=true;$("createThreadButton").textContent="作成中…";
+    const result=await state.supabase.rpc("ch31_create_thread",{
+      p_title:title,p_body:body,p_show_nickname:$("threadShowNickname").checked
+    });
+    state.busy=false;$("createThreadButton").disabled=false;$("createThreadButton").textContent="作成して投稿";
+    if(result.error||!result.data){notice(errorText(result.error),"error");return;}
+    $("threadForm").reset();$("threadForm").hidden=true;$("openComposerButton").hidden=false;
+    notice("スレッドを作成しました。","success");await openThread(result.data,true);
+  }
+  async function createReply(event) {
+    event.preventDefault();if(!state.user||!state.threadId||state.busy)return;
+    const body=$("replyBody").value.trim();if(!body){notice("返信内容を入力してください。","error");return;}
+    state.busy=true;$("replyButton").disabled=true;
+    const result=await state.supabase.from("ch31_posts").insert({
+      thread_id:state.threadId,show_nickname:$("replyShowNickname").checked,body
+    });
+    state.busy=false;$("replyButton").disabled=false;
+    if(result.error){notice(errorText(result.error),"error");return;}
+    $("replyBody").value="";$("replyCharCount").textContent="0 / 2,000";
+    await refreshNewPosts();notice("返信を投稿しました。","success");
+  }
+  function bindEvents() {
+    $("searchForm").addEventListener("submit",event=>{
+      event.preventDefault();state.searchTerm=$("searchInput").value.trim().slice(0,80);void loadThreads(true);
+    });
+    $("clearSearchButton").addEventListener("click",()=>{
+      $("searchInput").value="";state.searchTerm="";void loadThreads(true);
+    });
+    $("refreshButton").addEventListener("click",()=>{
+      if(state.threadId)void reloadPosts();else void loadThreads(true);
+    });
+    $("moreThreadsButton").addEventListener("click",()=>{void loadThreads(false);});
+    $("openComposerButton").addEventListener("click",()=>{
+      $("threadForm").hidden=false;$("openComposerButton").hidden=true;$("threadTitle").focus();
+    });
+    $("cancelComposerButton").addEventListener("click",()=>{
+      $("threadForm").reset();$("threadForm").hidden=true;$("openComposerButton").hidden=false;
+    });
+    $("threadForm").addEventListener("submit",createThread);
+    $("replyForm").addEventListener("submit",createReply);
+    $("replyBody").addEventListener("input",()=>{
+      $("replyCharCount").textContent=$("replyBody").value.length.toLocaleString("ja-JP")+" / 2,000";
+    });
+    $("olderPostsButton").addEventListener("click",()=>{void loadPostPage(true);});
+    $("backButton").addEventListener("click",()=>closeThread(true));
+    $("copyLinkButton").addEventListener("click",async()=>{
+      try{await navigator.clipboard.writeText(window.location.href);notice("スレッドのリンクをコピーしました。","success");}
+      catch(_){notice("コピーできませんでした。アドレス欄からコピーしてください。","error");}
+    });
+    $("deleteThreadButton").addEventListener("click",deleteThread);
+    $("logoutButton").addEventListener("click",async()=>{
+      $("logoutButton").disabled=true;const result=await state.supabase.auth.signOut();$("logoutButton").disabled=false;
+      if(result.error)notice("ログアウトに失敗しました。","error");else notice("ログアウトしました。","success");
+    });
+    window.addEventListener("popstate",()=>{
+      const id=new URLSearchParams(window.location.search).get("thread");
+      if(id)void openThread(id,false);else if(state.threadId)closeThread(false);
+    });
+  }
+  async function init() {
+    if(!window.supabase||typeof window.supabase.createClient!=="function"){
+      notice("Supabaseクライアントを読み込めませんでした。ページを再読み込みしてください。","error");return;
+    }
+    state.supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
+      auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+    });
+    window.__mhnSupabaseClient=state.supabase;bindEvents();
+    const session=await state.supabase.auth.getSession();
+    state.user=session.data&&session.data.session?session.data.session.user:null;
+    await loadProfile();updateAuthUI();
+    state.supabase.auth.onAuthStateChange((_event,newSession)=>{
+      window.setTimeout(async()=>{
+        state.user=newSession?newSession.user:null;await loadProfile();
+        if(state.threadId)await reloadPosts();else await loadThreads(true);
+      },0);
+    });
+    const requested=new URLSearchParams(window.location.search).get("thread");
+    if(requested)await openThread(requested,false);else await loadThreads(true);
+    state.timer=window.setInterval(()=>{
+      if(document.hidden||!state.supabase)return;
+      if(state.threadId)void refreshNewPosts();else void loadThreads(true);
+    },REFRESH_MS);
+  }
+  void init();
+})();
