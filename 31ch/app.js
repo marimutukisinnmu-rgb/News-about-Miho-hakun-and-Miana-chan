@@ -196,7 +196,7 @@
     const actions=node("div","post-edit-actions");
     const cancel=node("button","button button-quiet button-small","キャンセル");cancel.type="button";
     const save=node("button","button button-primary button-small","保存");save.type="submit";
-    cancel.addEventListener("click",()=>{bodyElement.replaceWith(node("div","post-body",post.body));form.remove();});
+    cancel.addEventListener("click",()=>{form.replaceWith(node("div","post-body",post.body));});
     form.addEventListener("submit",async event=>{
       event.preventDefault();
       const value=textarea.value.trim();
