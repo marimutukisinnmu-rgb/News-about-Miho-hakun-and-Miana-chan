@@ -50,6 +50,13 @@
     return a;
   }
 
+  function safeDisplayName(value) {
+    if (typeof value !== "string") return null;
+    const name = value.trim();
+    if (!name || name.length > 40 || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(name)) return null;
+    return name;
+  }
+
   async function render(session) {
     const version = ++renderVersion;
     const items = [];
@@ -84,9 +91,9 @@
 
     if (version !== renderVersion) return;
 
-    const name = profile && profile.display_name
-      ? profile.display_name
-      : (session.user.user_metadata && session.user.user_metadata.display_name) || "アカウント";
+    const metadataName = session.user.user_metadata && session.user.user_metadata.display_name;
+    const name = safeDisplayName(profile && profile.display_name) ||
+      safeDisplayName(metadataName) || "アカウント";
     addLink("auth.html", name);
     if (profile && profile.role === "admin") addLink("admin.html", "管理画面");
 
