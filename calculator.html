@@ -57,7 +57,7 @@ function powFixed(base,exp){if(exp<0n||exp>10000n)throw Error("累乗の指数�
 function factorial(n){if(n<0n||n>500n)throw Error("階乗は0〜500の整数にしてください。");let r=1n;for(let i=2n;i<=n;i++)r=checked(r*i);return r*SCALE}
 function tetration(base,height){if(height<1n||height>4n)throw Error("テトレーションの高さは1〜4にしてください。");let r=base;for(let i=1n;i<height;i++){const e=integerValue(r);if(e<0n||e>10000n)throw Error("中間結果が大きすぎます。");r=powFixed(base,e)}return r}
 function isqrt(n){if(n<0n)throw Error("負の数の平方根は実数では表せません。");if(n<2n)return n;let x=n,y=(x+1n)>>1n;while(y<x){x=y;y=(x+n/x)>>1n}return x}
-function sqrtFixed(n){if(n<0n)throw Error("負の数の平方根は実数では表せません。");const scaled=n*SCALE, root=isqrt(scaled);const rounded=scaled-root*root>=root?root+1n:root;return checked(rounded)}
+function sqrtFixed(n){if(n<0n)throw Error("負の数の平方根は実数では表せません。");const scaled=n*SCALE, root=isqrt(scaled);const rounded=scaled-root*root>root?root+1n:root;return checked(rounded)}
 function getValues(){return [...terms.querySelectorAll("input")].map(el=>parseFixed(el.value))}
 function renderTerms(){
  let n=Number(count.value);if(!Number.isInteger(n)||n<1||n>12){fail("項数は1〜12の整数にしてください。");return}
