@@ -44,5 +44,4 @@
 - 日経平均プロフィル：[2026年12月4日の日次サマリー](https://indexes.nikkei.co.jp/nkave/archives/summary?dt=20261204&idx=nk225)
 - 株探：[日経平均・12月4日大引け](https://s.kabutan.jp/news/n202612041055/)
 - The Japan Times：[日米財務当局者の為替協議](https://www.japantimes.co.jp/business/2026/12/04/economy/bessent-katayama-call-foreign-exchange/)
-- 新規開店情報：[全国の開店予定一覧](https://github.com/marimutukisinnmu-rgb/japan-store-openings-json/blob/main/json/latest.json)（更新：2026年11月30日）
 ↑i↑
