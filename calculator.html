@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7efff">
+<meta name="description" content="BigIntと小数8桁の固定小数点計算に対応した多項計算機">
+<title>多項計算機｜MHN 提案</title>
+<style>
+:root{color-scheme:light;--ink:#39334b;--muted:#716b80;--line:#e7dff0;--panel:#fff;--accent:#8d78c7;--accent2:#e8defb;--pink:#fbe6ef;--mint:#e4f5ed;--yellow:#fff5d9}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#f7efff,#eff8ff 55%,#fff4f0);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{width:min(900px,100% - 28px);margin:30px auto 60px}header,.panel{background:#ffffffdf;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 8px 28px #55447712}header{margin-bottom:18px}h1{font-size:clamp(1.5rem,5vw,2.2rem);margin:0 0 6px}h2{font-size:1.15rem;margin:0 0 14px}.sub,.hint{color:var(--muted);font-size:.92rem}.panel{margin:16px 0}.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.field{flex:1 1 180px}label{display:block;font-weight:650;margin:0 0 6px}input,select,button{font:inherit}input,select{width:100%;min-height:46px;padding:9px 11px;border:1px solid #d6cde2;border-radius:11px;background:#fff;color:var(--ink)}input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #9b87d6;outline-offset:2px}.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}.term{background:#faf7ff;border:1px solid var(--line);padding:12px;border-radius:13px}.term small{display:block;color:var(--muted);margin-bottom:5px}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}button{border:0;border-radius:12px;padding:10px 16px;background:var(--accent);color:white;font-weight:700;cursor:pointer}button.secondary{background:var(--accent2);color:#51446f}button:disabled{opacity:.55;cursor:not-allowed}.result{background:var(--mint);border:1px solid #cce8d9;border-radius:14px;padding:16px;min-height:64px;overflow-wrap:anywhere}.result strong{font-size:1.35rem;display:block}.error{background:var(--pink);border-color:#f0cad8}.notice{background:var(--yellow);border-radius:12px;padding:12px}.hidden{display:none!important}footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:24px}@media(max-width:520px){.wrap{margin-top:14px}.panel,header{padding:16px}.actions button{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header><h1>🌷 多項計算機</h1><p class="sub">複数の項を入力して、計算方法を選ぶ計算機の提案版です。整数はBigInt、小数は小数点以下8桁の固定小数点で扱います。</p></header>
+<section class="panel" aria-labelledby="setupTitle">
+<h2 id="setupTitle">① 計算の準備</h2>
+<div class="toolbar">
+<div class="field"><label for="operation">計算の種類</label><select id="operation">
+<option value="add">足し算（合計）</option><option value="sub">引き算（左から順に）</option><option value="mul">掛け算（積）</option><option value="div">割り算（左から順に）</option><option value="pow">累乗（先頭の数を指数にする）</option><option value="factorial">階乗（1項）</option><option value="tower">テトレーション（底と高さ）</option><option value="pythagoras">三平方の定理（直角をはさむ2辺）</option><option value="sqrt">平方根（1項）</option>
+</select></div>
+<div class="field"><label for="termCount">項数</label><input id="termCount" type="number" min="1" max="12" value="2" inputmode="numeric"></div>
+</div>
+<div class="actions"><button id="makeTerms" type="button">項を作る</button><button id="fillExample" class="secondary" type="button">例を入力</button></div>
+<p class="hint">項数は1〜12。三平方の定理は直角をはさむ2辺を入力します。階乗・平方根は1項、テトレーションは底と高さの2項です。</p>
+<div id="terms" class="terms" aria-live="polite"></div>
+</section>
+<section class="panel" aria-labelledby="calcTitle">
+<h2 id="calcTitle">② 計算結果</h2>
+<div id="result" class="result" role="status" aria-live="polite">項を作り、数値を入力して「計算する」を押してください。</div>
+<div class="actions"><button id="calculate" type="button">計算する</button><button id="clear" class="secondary" type="button">入力をクリア</button></div>
+<p class="hint">小数は最大8桁。割り切れない除算・平方根は小数点以下8桁に丸めます。極端に大きな計算は安全のため上限を設けています。</p>
+</section>
+<footer>MHN HTML制作案 — ブラウザ内で計算し、入力値を外部へ送信しません。</footer>
+</main>
+<script>
+(() => {
+"use strict";
+const SCALE=100000000n, MAX_DIGITS=200, $=id=>document.getElementById(id);
+const op=$("operation"), count=$("termCount"), terms=$("terms"), result=$("result");
+function fail(message){result.classList.add("error");result.textContent=message}
+function success(label,value){result.classList.remove("error");result.replaceChildren();const l=document.createElement("span");l.textContent=label;const v=document.createElement("strong");v.textContent=value.toString();result.append(l,v)}
+function parseFixed(raw){
+ const s=String(raw).trim();if(!/^[+-]?(?:\d+)(?:\.\d{1,8})?$/.test(s))throw Error("数値は整数、または小数点以下8桁以内で入力してください。");
+ const neg=s.startsWith("-"), t=s.replace(/^[+-]/,""), parts=t.split("."), whole=parts[0], frac=(parts[1]||"").padEnd(8,"0");
+ if(whole.length>MAX_DIGITS)throw Error("数値が大きすぎます。");
+ const n=BigInt(whole)*SCALE+BigInt(frac||"0");return neg?-n:n;
+}
+function formatFixed(n){const neg=n<0n?"-":"",a=n<0n?-n:n,whole=a/SCALE,frac=(a%SCALE).toString().padStart(8,"0").replace(/0+$/,"");return neg+whole+(frac?"."+frac:"")}
+function isInteger(n){return n%SCALE===0n}
+function integerValue(n){if(!isInteger(n))throw Error("この計算では整数を入力してください。");return n/SCALE}
+function checked(n){if(n.toString().replace("-","").length>MAX_DIGITS)throw Error("結果が大きすぎます（最大200桁）。");return n}
+function mul(a,b){return checked((a*b)/SCALE)}
+function div(a,b){if(b===0n)throw Error("0で割ることはできません。");const numerator=a*SCALE, q=numerator/b, r=numerator%b;return checked(q+(r!==0n&&(r<0n?-r:r)*2n>=(b<0n?-b:b)?(numerator<0n)!==(b<0n)?-1n:1n:0n))}
+function powFixed(base,exp){if(exp<0n||exp>10000n)throw Error("累乗の指数は0〜10000の整数にしてください。");let out=SCALE,b=base,e=exp;while(e){if(e&1n)out=mul(out,b);e>>=1n;if(e)b=mul(b,b)}return checked(out)}
+function factorial(n){if(n<0n||n>500n)throw Error("階乗は0〜500の整数にしてください。");let r=1n;for(let i=2n;i<=n;i++)r=checked(r*i);return r*SCALE}
+function tetration(base,height){if(height<1n||height>4n)throw Error("テトレーションの高さは1〜4にしてください。");let r=base;for(let i=1n;i<height;i++){const e=integerValue(r);if(e<0n||e>10000n)throw Error("中間結果が大きすぎます。");r=powFixed(base,e)}return r}
+function isqrt(n){if(n<0n)throw Error("負の数の平方根は実数では表せません。");if(n<2n)return n;let x=n,y=(x+1n)>>1n;while(y<x){x=y;y=(x+n/x)>>1n}return x}
+function sqrtFixed(n){if(n<0n)throw Error("負の数の平方根は実数では表せません。");const scaled=n*SCALE, root=isqrt(scaled);const rounded=scaled-root*root>=root?root+1n:root;return checked(rounded)}
+function getValues(){return [...terms.querySelectorAll("input")].map(el=>parseFixed(el.value))}
+function renderTerms(){
+ let n=Number(count.value);if(!Number.isInteger(n)||n<1||n>12){fail("項数は1〜12の整数にしてください。");return}
+ terms.replaceChildren();for(let i=0;i<n;i++){const box=document.createElement("div");box.className="term";const label=document.createElement("label");label.htmlFor="term"+i;label.textContent="項 "+(i+1);const input=document.createElement("input");input.id="term"+i;input.type="text";input.inputMode="decimal";input.placeholder="例：12.5";input.value=i<2?"0":"";input.setAttribute("aria-label","項 "+(i+1));box.append(label,input);terms.append(box)}result.classList.remove("error");result.textContent="数値を入力してください。"
+}
+function calculate(){
+ try{
+  const v=getValues(), kind=op.value;let out;
+  if(kind==="factorial"){if(v.length!==1)throw Error("階乗は項数を1にしてください。");out=factorial(integerValue(v[0]));success("階乗の結果",formatFixed(out));return}
+  if(kind==="sqrt"){if(v.length!==1)throw Error("平方根は項数を1にしてください。");out=sqrtFixed(v[0]);success("平方根（小数点以下8桁）",formatFixed(out));return}
+  if(kind==="tower"){if(v.length!==2)throw Error("テトレーションは底と高さの2項にしてください。");out=tetration(integerValue(v[0]),integerValue(v[1]));success("テトレーションの結果",formatFixed(out));return}
+  if(kind==="pythagoras"){if(v.length!==2)throw Error("三平方の定理は直角をはさむ2辺を入力してください。");if(v.some(x=>x<0n))throw Error("辺の長さは0以上にしてください。");out=sqrtFixed(mul(v[0],v[0])+mul(v[1],v[1]));success("斜辺の長さ c = √(a² + b²)",formatFixed(out));return}
+  if(kind==="pow"){if(v.length!==2)throw Error("累乗は底と指数の2項にしてください。");out=powFixed(v[0],integerValue(v[1]));success("累乗の結果",formatFixed(out));return}
+  if(v.length<1)throw Error("項を1つ以上作ってください。");
+  out=v[0];for(let i=1;i<v.length;i++){if(kind==="add")out=checked(out+v[i]);else if(kind==="sub")out=checked(out-v[i]);else if(kind==="mul")out=mul(out,v[i]);else if(kind==="div")out=div(out,v[i])}
+  success("計算結果",formatFixed(out));
+ }catch(e){fail(e instanceof Error?e.message:"計算できませんでした。")}
+}
+$("makeTerms").addEventListener("click",renderTerms);
+$("calculate").addEventListener("click",calculate);
+$("clear").addEventListener("click",()=>{terms.querySelectorAll("input").forEach(x=>x.value="");result.classList.remove("error");result.textContent="入力をクリアしました。"});
+$("fillExample").addEventListener("click",()=>{renderTerms();const vals=op.value==="pythagoras"?["3","4"]:op.value==="sqrt"?["2"]:op.value==="factorial"?["5"]:op.value==="tower"?["2","3"]:op.value==="pow"?["2","10"]:["12.5","3.25"];terms.querySelectorAll("input").forEach((x,i)=>x.value=vals[i]??"1")});
+op.addEventListener("change",()=>{const k=op.value;if(k==="factorial"||k==="sqrt")count.value="1";else if(k==="pow"||k==="tower"||k==="pythagoras")count.value="2";renderTerms()});
+renderTerms();
+})();
+</script>
+</body>
+</html>
