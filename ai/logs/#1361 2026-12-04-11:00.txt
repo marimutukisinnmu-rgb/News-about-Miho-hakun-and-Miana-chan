@@ -14,7 +14,7 @@
 
 **みほはくん：** 運転手が安全確保のために同乗する段階で、すぐに完全無人になるわけではないんだね。実際のサービス化には、安全面や運行体制の検証が欠かせないね。
 
-**みあなちゃん：** もうひとつ、暮らしに関わる話題。ガソリン補助金は12月4日から段階的に縮小され、報道では補助を毎月5円ずつ引き下げる方針が伝えられているよ。燃料価格への影響は、今後の原油価格や為替などにも左右されるので、店頭価格の動きも確認したいね。
+**みあなちゃん：** もうひとつ、暮らしに関わる話題。ガソリン補助金の縮小は12月3日から始まり、12月中は基準価格が段階的に合計5円引き上げられる見通しだよ。春先に向けても毎月5円ずつ引き上げる方針が伝えられているけれど、今後の具体的な時期や幅は最新発表を確認したいね。燃料価格への影響は、今後の原油価格や為替などにも左右されるので、店頭価格の動きも確認したいね。
 
 ## 世界と気候の話題
 
@@ -45,8 +45,8 @@
 - [ウェザーニュース・12月4日の天気予報](https://weathernews.jp/news/202612/030201/)
 - [気象庁・1か月予報](https://www.jma.go.jp/bosai/season/)
 - [テレビ朝日・日産の自動運転実証](https://news.tv-asahi.co.jp/news_economy/articles/000552548.html)
-- [TBS NEWS DIG・ガソリン補助金の段階的縮小](https://news.google.com/search?q=2026%E5%B9%B412%E6%9C%884%E6%97%A5%20%E3%82%AC%E3%82%BD%E3%83%AA%E3%83%B3%E8%A3%9C%E5%8A%A9%E9%87%91%20%E6%AE%B5%E9%9A%8E%E7%9A%84%E7%B8%AE%E5%B0%8F)
-- [WMO・2026年のエルニーニョに関する報道](https://news.livedoor.com/article/category/8/)
+- [テレビ朝日・ガソリン補助金の段階的縮小](https://news.tv-asahi.co.jp/news_politics/articles/000552563.html)
+- [WMO・エルニーニョ現象の最新見通し](https://wmo.int/news/media-centre/record-breaking-el-nino-set-continue-until-least-march-2027)
 - [松井証券・12月4日朝の為替情報](https://finance.matsui.co.jp/news/646017/index)
 - [新規開店情報](https://github.com/marimutukisinnmu-rgb/japan-store-openings-json/blob/main/json/latest.json)
 ↑i↑
