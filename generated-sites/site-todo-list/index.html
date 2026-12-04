@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8fafc">
+<meta name="description" content="期限と進捗を管理できるシンプルなTODOリスト。データはこのブラウザ内に保存されます。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'self';">
+<title>TODOリスト｜MHN HTML制作案</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#172033;--muted:#5b6474;--line:#dbe2ea;--paper:#fff;--bg:#f4f7fb;--blue:#2563eb;--blue-soft:#eaf2ff;--green:#15803d;--red:#b91c1c;--red-soft:#fff1f2;--amber:#b45309;--amber-soft:#fff7ed}
+body{margin:0;padding:24px;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6}
+a{color:var(--blue)}
+.shell{max-width:980px;margin:0 auto}
+header{margin-bottom:20px}
+header a{display:inline-block;margin-bottom:10px}
+h1{margin:.15em 0;font-size:clamp(1.7rem,4vw,2.35rem);line-height:1.25}
+.lead{color:var(--muted);margin:8px 0}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;margin:16px 0;box-shadow:0 3px 14px #1720330a}
+.panel h2{margin:0 0 12px;font-size:1.2rem}
+.summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.summary{padding:14px;border:1px solid var(--line);border-radius:12px;background:#fbfdff}
+.summary strong{display:block;font-size:1.65rem;font-variant-numeric:tabular-nums}
+.summary span{color:var(--muted);font-size:.92rem}
+.progress-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}
+progress{width:min(100%,520px);height:18px;accent-color:var(--blue)}
+.progress-text{font-weight:700}
+form .grid{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
+.field{min-width:0}
+label{display:block;font-weight:700;margin:0 0 6px}
+input[type=text],input[type=date],textarea,select{width:100%;padding:11px 12px;border:1px solid #b8c3d2;border-radius:9px;background:#fff;color:var(--ink);font:inherit}
+textarea{min-height:88px;resize:vertical}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+button{border:1px solid transparent;border-radius:9px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+.primary{background:var(--blue);color:#fff}
+.secondary{background:#eef2f7;color:var(--ink);border-color:var(--line)}
+.danger{background:var(--red-soft);color:var(--red);border-color:#fecdd3}
+.hint{color:var(--muted);font-size:.92rem;margin:7px 0}
+#statusMessage{min-height:1.5em;margin:8px 0 0;color:var(--muted)}
+.filterbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.filterbar button{background:#f1f5f9;border-color:var(--line);color:var(--ink)}
+.filterbar button[aria-pressed=true]{background:var(--blue-soft);border-color:#93c5fd;color:#1d4ed8}
+.task-list{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.task-card{border:1px solid var(--line);border-radius:13px;padding:16px;background:#fff}.task-card.completed .task-title{text-decoration:line-through;color:var(--muted)}
+.task-top{display:flex;gap:14px;justify-content:space-between;align-items:flex-start}
+.task-title{margin:0;font-size:1.05rem;overflow-wrap:anywhere}
+.task-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;color:var(--muted);font-size:.92rem}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;background:#f1f5f9;color:#334155;font-size:.85rem;font-weight:700}
+.pill.overdue{background:var(--red-soft);color:var(--red)}
+.pill.today{background:var(--amber-soft);color:var(--amber)}
+.pill.done{background:#dcfce7;color:var(--green)}
+.task-note{margin:10px 0 0;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.task-controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.done-control{display:flex;gap:8px;align-items:center;font-weight:700}
+.done-control input{width:20px;height:20px;accent-color:var(--green)}
+.status-control{display:flex;gap:8px;align-items:center}
+.status-control label{margin:0;font-weight:600}
+.status-control select{width:auto;min-width:130px;padding:8px}
+.task-controls .delete{margin-left:auto}
+.empty{padding:28px 14px;text-align:center;color:var(--muted);border:1px dashed #cbd5e1;border-radius:12px;background:#fbfdff}
+footer{margin:24px 0;color:var(--muted);font-size:.9rem}
+@media(max-width:700px){body{padding:14px}.panel{padding:16px}.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}form .grid{grid-template-columns:1fr}.task-top{display:block}.task-controls .delete{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+<a href="../../index.html">← MHNトップへ</a>
+<h1>TODOリスト</h1>
+<p class="lead">やること・期限・進み具合をまとめて管理できます。</p>
+</header>
+
+<section class="panel" aria-labelledby="overviewHeading">
+<h2 id="overviewHeading">進捗</h2>
+<div class="summary-grid">
+<div class="summary"><strong id="totalCount">0</strong><span>すべて</span></div>
+<div class="summary"><strong id="activeCount">0</strong><span>未完了</span></div>
+<div class="summary"><strong id="overdueCount">0</strong><span>期限超過</span></div>
+<div class="summary"><strong id="completedCount">0</strong><span>完了</span></div>
+</div>
+<div class="progress-row">
+<progress id="progressBar" max="1" value="0" aria-label="全体の完了進捗"></progress>
+<span id="progressText" class="progress-text">0%</span>
+</div>
+<p class="hint">完了した項目の割合です。期限を過ぎた項目は赤く表示されます。</p>
+</section>
+
+<section class="panel" aria-labelledby="addHeading">
+<h2 id="addHeading">やることを追加</h2>
+<form id="taskForm">
+<div class="grid">
+<div class="field">
+<label for="taskName">やること</label>
+<input id="taskName" name="taskName" type="text" maxlength="160" required placeholder="例：数学の課題を終わらせる">
+</div>
+<div class="field">
+<label for="taskDue">いつまで</label>
+<input id="taskDue" name="taskDue" type="date" required>
+</div>
+</div>
+<div class="field" style="margin-top:14px">
+<label for="taskNote">メモ（任意）</label>
+<textarea id="taskNote" name="taskNote" maxlength="500" placeholder="必要なメモがあれば入力"></textarea>
+</div>
+<div class="actions">
+<button class="primary" type="submit">追加する</button>
+</div>
+</form>
+<p id="statusMessage" role="status" aria-live="polite"></p>
+</section>
+
+<section class="panel" aria-labelledby="listHeading">
+<h2 id="listHeading">やること一覧</h2>
+<div class="filterbar" role="group" aria-label="一覧の絞り込み">
+<button type="button" data-filter="all" aria-pressed="true">すべて</button>
+<button type="button" data-filter="active" aria-pressed="false">未完了</button>
+<button type="button" data-filter="done" aria-pressed="false">完了</button>
+<button type="button" data-filter="overdue" aria-pressed="false">期限超過</button>
+</div>
+<ul id="taskList" class="task-list" aria-label="TODO項目"></ul>
+<p id="emptyMessage" class="empty">まだ項目がありません。上のフォームから追加できます。</p>
+<div class="actions">
+<button id="clearCompleted" class="danger" type="button" disabled>完了済みを削除</button>
+</div>
+</section>
+
+<footer>
+<p>このページのデータはこのブラウザ内に保存されます。別の端末やブラウザとは共有されず、サーバーへ送信されません。</p>
+</footer>
+</div>
+<script src="todo-list.js" defer></script>
+</body>
+</html>
