@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f6fb">
+<title>やることリスト</title>
+<style>
+:root{color-scheme:light;--ink:#172033;--muted:#596579;--line:#d9dfeb;--panel:#fff;--accent:#315bd6;--soft:#edf2ff;--danger:#a32636}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fb;color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{width:min(900px,100% - 32px);margin:32px auto}
+header,.panel,.task{background:var(--panel);border:1px solid var(--line);border-radius:16px}
+header{padding:24px;margin-bottom:18px}
+h1{margin:0 0 6px;font-size:clamp(1.6rem,4vw,2.2rem)}
+p{margin:.4rem 0;color:var(--muted)}
+.panel{padding:20px;margin-bottom:18px}
+form .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-weight:650;margin-bottom:5px}
+input,textarea,button{font:inherit}
+input,textarea{width:100%;padding:11px 12px;border:1px solid #aeb9cc;border-radius:9px;background:#fff;color:var(--ink)}
+textarea{min-height:76px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid #7ea2ff;outline-offset:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+button{border:0;border-radius:9px;padding:10px 15px;background:var(--accent);color:white;font-weight:700;cursor:pointer}
+button.secondary{background:var(--soft);color:#2345a5}
+button.danger{background:#fff0f1;color:var(--danger);border:1px solid #efc6cc}
+button:disabled{opacity:.55;cursor:not-allowed}
+.task-list{display:grid;gap:12px}
+.task{padding:16px;display:grid;grid-template-columns:auto 1fr;gap:12px}
+.task input[type=checkbox]{width:22px;height:22px;margin-top:5px;accent-color:var(--accent)}
+.task h3{margin:0;font-size:1.05rem;overflow-wrap:anywhere}
+.task.done h3{text-decoration:line-through;color:var(--muted)}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:7px 0;color:var(--muted);font-size:.9rem}
+.tag{background:var(--soft);color:#2345a5;border-radius:999px;padding:2px 9px}
+.progress{height:12px;background:#e5eaf3;border-radius:999px;overflow:hidden;margin:12px 0 6px}
+.progress span{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.empty{padding:22px;text-align:center;border:1px dashed #aeb9cc;border-radius:12px;color:var(--muted)}
+#status{min-height:1.5em;color:var(--muted)}
+@media(max-width:600px){main{margin:16px auto}header,.panel{padding:17px}form .fields{grid-template-columns:1fr}.task{padding:13px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>やることリスト</h1>
+<p>やること・期限・進み具合をまとめて、終わったらチェックしよう。</p>
+</header>
+<section class="panel" aria-labelledby="progressTitle">
+<h2 id="progressTitle">進捗</h2>
+<div class="progress" role="progressbar" aria-label="完了したタスクの割合" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar"><span id="progressFill"></span></div>
+<p id="progressText" aria-live="polite">タスクはまだありません。</p>
+</section>
+<section class="panel" aria-labelledby="formTitle">
+<h2 id="formTitle">タスクを追加</h2>
+<form id="taskForm">
+<div class="fields">
+<div><label for="taskTitle">やること *</label><input id="taskTitle" maxlength="120" required placeholder="例：数学の宿題"></div>
+<div><label for="taskDue">いつまで（期限）</label><input id="taskDue" type="date"></div>
+</div>
+<div style="margin-top:12px"><label for="taskSteps">進め方・プロセス</label><textarea id="taskSteps" maxlength="1000" placeholder="例：問題を解く → 見直す → 提出する"></textarea></div>
+<div class="actions"><button id="saveButton" type="submit">タスクを追加</button><button id="cancelEdit" class="secondary" type="button" hidden>編集をやめる</button></div>
+</form>
+<p id="status" role="status" aria-live="polite"></p>
+</section>
+<section class="panel" aria-labelledby="listTitle">
+<h2 id="listTitle">タスク一覧</h2>
+<div id="taskList" class="task-list"><div class="empty">タスクはまだありません。上のフォームから追加できます。</div></div>
+</section>
+<p>この試作版のデータは、このブラウザー内に保存されます。別の端末とは同期されません。</p>
+</main>
+<script>
+(() => {
+"use strict";
+const STORAGE_KEY = "mhn-todo-proposal-v1";
+const form = document.getElementById("taskForm");
+const titleInput = document.getElementById("taskTitle");
+const dueInput = document.getElementById("taskDue");
+const stepsInput = document.getElementById("taskSteps");
+const list = document.getElementById("taskList");
+const status = document.getElementById("status");
+const saveButton = document.getElementById("saveButton");
+const cancelEdit = document.getElementById("cancelEdit");
+const progressBar = document.getElementById("progressBar");
+const progressFill = document.getElementById("progressFill");
+const progressText = document.getElementById("progressText");
+let tasks = [];
+let editingId = null;
+function load() {
+  try {
+    const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    tasks = Array.isArray(value) ? value.filter(t => t && typeof t.id === "string" && typeof t.title === "string" && typeof t.done === "boolean") : [];
+  } catch { tasks = []; }
+}
+function persist() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks)); return true; }
+  catch { status.textContent = "保存できませんでした。ブラウザーの保存容量を確認してください。"; return false; }
+}
+function makeButton(label, className, action) {
+  const button = document.createElement("button");
+  button.type = "button"; button.textContent = label; button.className = className;
+  button.addEventListener("click", action); return button;
+}
+function render() {
+  list.replaceChildren();
+  const doneCount = tasks.filter(t => t.done).length;
+  const percent = tasks.length ? Math.round(doneCount / tasks.length * 100) : 0;
+  progressFill.style.width = percent + "%";
+  progressBar.setAttribute("aria-valuenow", String(percent));
+  progressText.textContent = tasks.length ? doneCount + " / " + tasks.length + " 件完了（" + percent + "%）" : "タスクはまだありません。";
+  if (!tasks.length) {
+    const empty = document.createElement("div"); empty.className = "empty";
+    empty.textContent = "タスクはまだありません。上のフォームから追加できます。"; list.append(empty); return;
+  }
+  for (const task of tasks) {
+    const article = document.createElement("article"); article.className = "task" + (task.done ? " done" : "");
+    const checkbox = document.createElement("input"); checkbox.type = "checkbox"; checkbox.checked = task.done;
+    checkbox.setAttribute("aria-label", task.title + "を完了にする");
+    checkbox.addEventListener("change", () => { task.done = checkbox.checked; persist(); render(); });
+    const body = document.createElement("div");
+    const heading = document.createElement("h3"); heading.textContent = task.title; body.append(heading);
+    const meta = document.createElement("div"); meta.className = "meta";
+    const due = document.createElement("span"); due.className = "tag"; due.textContent = task.due ? "期限：" + task.due : "期限未設定"; meta.append(due);
+    const state = document.createElement("span"); state.textContent = task.done ? "完了" : "未完了"; meta.append(state); body.append(meta);
+    if (task.steps) { const steps = document.createElement("p"); steps.textContent = "進め方：" + task.steps; body.append(steps); }
+    const actions = document.createElement("div"); actions.className = "actions";
+    actions.append(makeButton("編集", "secondary", () => beginEdit(task.id)));
+    actions.append(makeButton("削除", "danger", () => { tasks = tasks.filter(t => t.id !== task.id); persist(); render(); status.textContent = "タスクを削除しました。"; }));
+    body.append(actions); article.append(checkbox, body); list.append(article);
+  }
+}
+function resetEditor() {
+  editingId = null; form.reset(); saveButton.textContent = "タスクを追加"; cancelEdit.hidden = true;
+  document.getElementById("formTitle").textContent = "タスクを追加";
+}
+function beginEdit(id) {
+  const task = tasks.find(t => t.id === id); if (!task) return;
+  editingId = id; titleInput.value = task.title; dueInput.value = task.due; stepsInput.value = task.steps;
+  saveButton.textContent = "変更を保存"; cancelEdit.hidden = false;
+  document.getElementById("formTitle").textContent = "タスクを編集";
+  titleInput.focus();
+}
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  const title = titleInput.value.trim();
+  if (!title) { titleInput.focus(); return; }
+  const values = { title, due: dueInput.value, steps: stepsInput.value.trim() };
+  if (editingId) {
+    const task = tasks.find(t => t.id === editingId); if (task) Object.assign(task, values);
+    status.textContent = "タスクを更新しました。";
+  } else {
+    tasks.unshift({ id: crypto.randomUUID(), ...values, done: false });
+    status.textContent = "タスクを追加しました。";
+  }
+  if (persist()) { resetEditor(); render(); }
+});
+cancelEdit.addEventListener("click", () => { resetEditor(); status.textContent = "編集を取り消しました。"; });
+load(); render();
+})();
+</script>
+</body>
+</html>
