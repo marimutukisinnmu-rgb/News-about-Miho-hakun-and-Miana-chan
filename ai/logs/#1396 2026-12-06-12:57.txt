@@ -37,5 +37,4 @@
 - [ウェザーニュース・12月6日の天気予報](https://weathernews.jp/news/202612/060021/)（12月6日 05:30）
 - [共同通信配信・全国ニュース](https://kumanichi.com/news/zenkoku?page=116)（12月6日 11:13掲載分）
 - [テレビ朝日・クリスマスケーキ価格のニュース](https://news.tv-asahi.co.jp/news_economy/articles/000553104.html)（12月6日 09:57）
-- [全国の新規開店予定情報](https://github.com/marimutukisinnmu-rgb/japan-store-openings-json/blob/main/json/latest.json)（12月6日 09:18更新）
 ↑i↑
