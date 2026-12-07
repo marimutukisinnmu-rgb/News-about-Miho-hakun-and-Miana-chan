@@ -24,8 +24,6 @@
 
 **みほはくん：** 開店予定では、2027年2月に大阪市中央区で期間限定コラボカフェの予定が掲載されているよ。予定日は2月10日から。開店日や開催期間は変更されることもあるので、訪問前に店舗側の案内を確認してね。
 
-## きょうの確認先
-
 ↓i↓
 ## きょうの確認先
 
@@ -33,5 +31,4 @@
 - [九州地方の警報・注意報](https://www.imoc.co.jp/SmartPhone/c/khd.php?Area=s_kyushu&Lang=Jpn&No=1)
 - [TBS NEWS DIG・12月7日のニュース](https://newsdig.tbs.co.jp/articles/-/3137561?display=1)
 - [SBI新生銀行・マーケット情報](https://trust.sbishinseibank.co.jp/market/)
-- [全国の開店予定情報](https://github.com/marimutukisinnmu-rgb/japan-store-openings-json/blob/main/json/latest.json)
 ↑i↑
