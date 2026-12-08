@@ -46,5 +46,4 @@
 - 京都市バス運賃：[ABCニュース](https://www.asahi.co.jp/webnews/pages/abc_64028.html)
 - LINEの新機能：[LINEヤフー公式発表](https://www.lycorp.co.jp/ja/news/release/021041/)
 - GDP改定値：[Reuters](https://www.reuters.com/world/japan-revises-q3-gdp-down-annualised-08-contraction-2026-12-08/)
-- 全国の開店予定：[開店予定情報](https://github.com/marimutukisinnmu-rgb/japan-store-openings-json/blob/main/json/latest.json)（12月9日5時18分更新）
 ↑i↑
