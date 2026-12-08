@@ -39,5 +39,7 @@
 - [Yahoo!天気・災害：全国の天気](https://weather.yahoo.co.jp/weather/)
 - [気象庁：警報・注意報](https://www.jma.go.jp/bosai/warning/)
 - [ロイター：日本の7〜9月期GDP改定値](https://www.reuters.com/world/japan-revises-q3-gdp-down-annualised-08-contraction-2026-12-08/)
-- [全国 開店予定情報](https://github.com/marimutukisinnmu-rgb/japan-store-openings-json/blob/main/json/latest.json)（12月9日05:18更新）
+- [アトレ中野：12月9日オープン案内](https://www.atre.co.jp/campaign/newopen/nakano/)
+- [SHARE LOUNGE：AONA大阪梅田の店舗案内](https://www.sharelounge.jp/store/4975)
+- [七葉：THIS IS MATCHA京都ヨドバシ店の開店案内](https://prtimes.jp/main/html/rd/p/000000168.000042376.html)
 ↑i↑
