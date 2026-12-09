@@ -35,7 +35,7 @@
 ↓i↓
 ## きょうの確認先
 
-- [JAL・運航状況](https://www.jal.co.jp/jp/ja/other/flight-status/)
+- [福島放送・JALのシステムトラブルによる欠航報道](https://www.kfb.co.jp/news/ann?category=2&id=000509673)
 - [防衛省・北朝鮮のミサイル等関連情報](https://www.mod.go.jp/j/press/news/2026/12/09d.html)
 - [気象庁防災情報XML・警報注意報データベース](https://agora.ex.nii.ac.jp/cps/weather/warning/)（12月9日16時56分31秒最終更新）
 - [気象庁・警報と注意報](https://www.jma.go.jp/bosai/warning/)
