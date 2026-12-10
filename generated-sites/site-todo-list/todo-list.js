@@ -62,6 +62,8 @@
         typeof task.title === "string" && task.title.length <= 160 &&
         validDate(task.due) &&
         typeof task.note === "string" && task.note.length <= 500 &&
+        typeof task.createdAt === "string" &&
+        Number.isFinite(Date.parse(task.createdAt)) &&
         ["todo", "doing", "done"].includes(task.stage)
       );
     } catch (_) {
