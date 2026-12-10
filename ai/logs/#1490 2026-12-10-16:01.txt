@@ -44,5 +44,4 @@
 - [KBC九州朝日放送・12月10日の全国ニュース](https://kbc.co.jp/news/anndate.php)
 - [StockWeather・日経平均株価](https://finance.stockweather.co.jp/contents/marketdetail.aspx?cntcode=JP&contents=0&exctype=02&skubun=0&stkcode=54)（12月10日14時06分時点）
 - [みずほ銀行・Customer Desk Report 12月10日号](https://www.mizuhobank.co.jp/market/pdf/daily/Newreport20261210.pdf)
-- [開店予定情報](https://github.com/marimutukisinnmu-rgb/japan-store-openings-json/blob/main/json/latest.json)（12月10日15時13分更新）
 ↑i↑
