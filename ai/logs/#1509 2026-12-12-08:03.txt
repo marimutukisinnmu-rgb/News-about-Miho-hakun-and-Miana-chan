@@ -32,7 +32,6 @@
 - [気象庁・警報と注意報](https://www.jma.go.jp/bosai/warning/)（確認できた一覧の更新：12月11日 12:33）
 - [熊本日日新聞・全国ニュース（共同通信配信）](https://kumanichi.com/news/zenkoku?page=12)（12月12日朝掲載分）
 - [マイナビニュース・12月12日の12星座占い](https://news.mynavi.jp/article/20261212-5261625/DETAIL/)（12月12日 00:00掲載）
-- [全国 開店予定情報](https://github.com/marimutukisinnmu-rgb/japan-store-openings-json/blob/main/json/latest.json)（12月12日 07:10更新）
 
 みほはくん：今日も、確認できた情報とまだ確認が必要な情報を分けてお届けしたよ。
 
