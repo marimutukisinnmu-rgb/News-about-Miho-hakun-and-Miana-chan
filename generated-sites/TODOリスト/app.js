@@ -250,7 +250,7 @@
     });
     $("sortOrder").disabled = false;
     filterButtons.forEach((button) => { button.disabled = false; });
-    $("logoutButton").disabled = !currentUser;
+    $("logoutButton").disabled = !currentUser || busy;
     $("retrySyncButton").disabled = busy;
     $("skipImportButton").disabled = busy;
     $("importTasksButton").disabled = busy || $("importTasksButton").disabled;
@@ -410,9 +410,10 @@
     busy = true;
     render();
     try {
+      const userId = currentUser.id;
       const result = await supabaseClient.from("todo_tasks").insert({
         id: task.id,
-        user_id: currentUser.id,
+        user_id: userId,
         title: task.title,
         due_date: task.due,
         status: task.status,
@@ -420,6 +421,7 @@
         created_at: new Date(task.createdAt).toISOString()
       }).select(SELECT_COLUMNS).single();
       if (result.error) throw result.error;
+      if (!currentUser || currentUser.id !== userId || storageMode !== "cloud") return false;
       tasks.push(toTask(result.data));
       setMessage("MHNアカウントに保存しました。");
       return true;
@@ -450,14 +452,21 @@
     busy = true;
     render();
     try {
+      const userId = currentUser.id;
+      const databaseChanges = { ...changes };
+      if (Object.prototype.hasOwnProperty.call(databaseChanges, "due")) {
+        databaseChanges.due_date = databaseChanges.due;
+        delete databaseChanges.due;
+      }
       const result = await supabaseClient.from("todo_tasks")
-        .update(changes)
+        .update(databaseChanges)
         .eq("id", id)
-        .eq("user_id", currentUser.id)
+        .eq("user_id", userId)
         .select(SELECT_COLUMNS)
         .maybeSingle();
       if (result.error) throw result.error;
       if (!result.data) throw new Error("TODO_TASK_NOT_FOUND");
+      if (!currentUser || currentUser.id !== userId || storageMode !== "cloud") return false;
       const updated = toTask(result.data);
       tasks = tasks.map((task) => task.id === id ? updated : task);
       setMessage("変更をMHNアカウントに保存しました。");
@@ -496,14 +505,16 @@
     busy = true;
     render();
     try {
+      const userId = currentUser.id;
       const result = await supabaseClient.from("todo_tasks")
         .delete()
         .eq("id", id)
-        .eq("user_id", currentUser.id)
+        .eq("user_id", userId)
         .select("id")
         .maybeSingle();
       if (result.error) throw result.error;
       if (!result.data) throw new Error("TODO_TASK_NOT_FOUND");
+      if (!currentUser || currentUser.id !== userId || storageMode !== "cloud") return;
       tasks = tasks.filter((item) => item.id !== id);
       setMessage("タスクをアカウントから削除しました。");
     } catch (error) {
@@ -626,13 +637,10 @@
       setMessage("入力内容を確認してください。");
       return;
     }
-    const saved = await updateTask(editingId, { title, due_date: undefined });
+    const saved = await updateTask(editingId, { title, due, status, note });
     if (saved) {
-      const updated = await updateTask(editingId, { title, due, status, note });
-      if (updated) {
-        $("editDialog").close();
-        editingId = null;
-      }
+      $("editDialog").close();
+      editingId = null;
     }
   });
 
