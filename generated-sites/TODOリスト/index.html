@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f3f6fc">
-<meta name="description" content="やること・期限・進捗をまとめて管理できるTODOリスト。データはこのブラウザ内に保存されます。">
+<meta name="description" content="MHNアカウントと同期できるTODOリスト。未ログイン時はブラウザに保存します。">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ewiurxmmomtcjfvjfpus.supabase.co; form-action 'self';">
 <title>TODOリスト</title>
 <link rel="stylesheet" href="./style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.js" defer></script>
 <script src="./app.js" defer></script>
 </head>
 <body>
@@ -17,11 +18,25 @@
 <a class="brand" href="../../index.html">MHN <span>HTML WORKS</span></a>
 <a class="back-link" href="../../htmlshow.html">作品一覧へ戻る</a>
 </header>
+
+<section class="account-panel" aria-label="アカウントと保存先">
+  <div class="account-copy">
+    <strong id="accountState">ログイン状態を確認中…</strong>
+    <p id="storageState">保存先を確認しています。</p>
+  </div>
+  <div class="account-actions">
+    <a id="accountLink" class="account-link" href="../../auth.html">ログイン / アカウント</a>
+    <button id="logoutButton" class="account-button" type="button" hidden>ログアウト</button>
+    <button id="retrySyncButton" class="account-button" type="button" hidden>再接続</button>
+  </div>
+</section>
+
 <section class="hero" aria-labelledby="pageTitle">
 <p class="eyebrow">PLAN · TRACK · COMPLETE</p>
 <h1 id="pageTitle">TODOリスト</h1>
 <p>やることと期限を整理して、今どこまで進んでいるかを見える化しよう。</p>
 </section>
+
 <section class="overview panel" aria-labelledby="progressHeading">
 <div class="section-title"><span class="step">01</span><h2 id="progressHeading">進捗サマリー</h2></div>
 <div class="stats">
@@ -36,6 +51,7 @@
 </div>
 <p id="progressCaption" class="muted">タスクを追加すると進捗が表示されます。</p>
 </section>
+
 <section class="panel" aria-labelledby="addHeading">
 <div class="section-title"><span class="step step-blue">02</span><h2 id="addHeading">やることを追加</h2></div>
 <form id="taskForm">
@@ -59,11 +75,12 @@
 </label>
 <div class="form-actions">
 <button class="button primary" type="submit">＋ タスクを追加</button>
-<p class="muted small">入力内容はこのブラウザ内に保存されます。</p>
+<p id="saveHint" class="muted small">保存先を確認しています。</p>
 </div>
 </form>
 <p id="statusMessage" class="status-message" role="status" aria-live="polite"></p>
 </section>
+
 <section class="panel" aria-labelledby="listHeading">
 <div class="list-heading">
 <div class="section-title"><span class="step step-violet">03</span><h2 id="listHeading">タスク一覧</h2></div>
@@ -86,11 +103,13 @@
 <p>上のフォームから、最初のやることを追加してみよう。</p>
 </div>
 </section>
+
 <footer>
 <p>TODOリスト · 自分のペースで、ひとつずつ。</p>
-<p>データはこのブラウザのローカルストレージに保存されます。別の端末・ブラウザとは同期されず、サーバーには送信されません。</p>
+<p id="storageFootnote">未ログイン時はこのブラウザに保存されます。ログインするとMHNアカウントに同期されます。</p>
 </footer>
 </main>
+
 <dialog id="editDialog" class="edit-dialog" aria-labelledby="editHeading">
 <form id="editForm" method="dialog">
 <h2 id="editHeading">タスクを編集</h2>
@@ -103,6 +122,19 @@
 <button class="button primary" type="submit">変更を保存</button>
 </div>
 </form>
+</dialog>
+
+<dialog id="importDialog" class="import-dialog" aria-labelledby="importHeading">
+<div class="import-content">
+<h2 id="importHeading">ブラウザのタスクを取り込みますか？</h2>
+<p id="importSummary"></p>
+<p id="importCapacity" class="muted"></p>
+<p class="import-note">取り込んだタスクはMHNアカウントに移動し、ブラウザ側の保存からは取り込んだ分だけ削除します。取り込まない場合はブラウザに残り、ログアウト時に引き続き表示されます。</p>
+<div class="dialog-actions">
+<button id="skipImportButton" class="button quiet" type="button">今回は取り込まない</button>
+<button id="importTasksButton" class="button primary" type="button">アカウントへ取り込む</button>
+</div>
+</div>
 </dialog>
 </body>
 </html>
