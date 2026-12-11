@@ -207,7 +207,9 @@
       : storageMode === "initializing" ? "ログイン状態を確認中…" : "ゲスト利用中";
 
     let storageText;
-    if (storageMode === "loading") {
+    if (storageMode === "initializing") {
+      storageText = "MHNのログイン状態を確認しています…";
+    } else if (storageMode === "loading") {
       storageText = "Supabaseからアカウントのタスクを読み込んでいます…";
     } else if (storageMode === "cloud") {
       storageText = "保存先：MHNクラウド（このアカウント専用） · " + tasks.length + " / " + MAX_TASKS + " 件";
@@ -231,7 +233,7 @@
 
     $("accountLink").textContent = isSignedIn ? "アカウント設定" : "ログイン / アカウント";
     $("logoutButton").hidden = !isSignedIn;
-    $("retrySyncButton").hidden = storageMode !== "error" && storageMode !== "initializing";
+    $("retrySyncButton").hidden = storageMode !== "error";
   }
 
   function updateControls() {
@@ -559,6 +561,10 @@
 
     try {
       for (const task of pending) {
+        if (!currentUser || currentUser.id !== userId || storageMode !== "cloud") {
+          failure = new Error("AUTHENTICATION_CHANGED");
+          break;
+        }
         const result = await supabaseClient.from("todo_tasks").insert({
           id: task.id,
           user_id: userId,
@@ -591,7 +597,12 @@
         setMessage(completed.size + "件をMHNアカウントへ取り込みました。");
       }
     } catch (error) {
-      setMessage("取り込み状況の確認に失敗しました。ブラウザ側のタスクは残しています。" + formatError(error));
+      if (currentUser && currentUser.id === userId) {
+        storageMode = "error";
+        tasks = [];
+      }
+      $("importDialog").close();
+      setMessage("取り込み処理中に問題が起きました。取り込み済み分はアカウント側、未取り込み分はブラウザ側に残っています。再接続して確認してください。" + formatError(error));
     } finally {
       busy = false;
       render();
