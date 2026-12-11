@@ -58,6 +58,7 @@
 - [気象庁・天気予報](https://www.jma.go.jp/bosai/map.html?contents=forecast) — 2026年12月12日05時発表
 - [気象庁・警報と注意報](https://www.jma.go.jp/bosai/warning/) — 全国一覧の確認できた更新表示は12月11日
 - [気象庁・1か月予報](https://www.jma.go.jp/bosai/season/) — 2026年12月10日14時30分発表
+- [12月12日から18日の週間天気見通し](https://www.weather-service.co.jp/forecast/38511/) — 2026年12月11日掲載
 - [12月12日朝の国内ニュース一覧](https://www.kumanichi.com/news/zenkoku?page=174) — 12月12日05時台掲載分
 - [キーウでの事件に関する報道](https://newsdig.tbs.co.jp/articles/withbloomberg/3152743?display=1) — 2026年12月12日02時30分
 - [全国の開店予定情報](https://github.com/marimutukisinnmu-rgb/japan-store-openings-json/blob/main/json/latest.json) — 2026年12月12日06時12分更新
