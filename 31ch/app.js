@@ -381,13 +381,19 @@
       .select("id, title, created_at, updated_at").eq("id",id).maybeSingle();
     if(result.error||!result.data){notice("指定されたスレッドが見つかりません。","error");return;}
     state.threadId=id;state.thread=result.data;state.postsLoaded=0;state.totalPosts=0;state.lastPostId=null;state.oldestPostId=null;
-    await refreshThreadPermissions();
+    state.canManageThread=false;state.myPostIds=new Set();
     $("listView").hidden=true;$("detailView").hidden=false;
     $("detailTitle").textContent=state.thread.title;
     $("detailMeta").textContent="作成 "+dateText(state.thread.created_at)+" · 最終更新 "+dateText(state.thread.updated_at);
-    $("postList").replaceChildren(node("div","empty-state","読み込み中…"));
+    $("postList").replaceChildren(node("div","empty-state","会話を読み込み中…"));
     $("replyBody").value="";$("replyCharCount").textContent="0 / 2,000";
-    await loadPostPage(false);window.scrollTo({top:0,behavior:"smooth"});
+    // 会話履歴の取得を最優先。権限確認RPCは並行実行し、表示をブロックさせない。
+    const permissionTask=refreshThreadPermissions().then(()=>{
+      if(state.threadId===id)return reloadPosts();
+    });
+    await loadPostPage(false);
+    void permissionTask;
+    window.scrollTo({top:0,behavior:"smooth"});
     if(pushState){const url=new URL(window.location.href);url.searchParams.set("thread",id);window.history.pushState({thread:id},"",url);}
   }
   function closeThread(pushState) {
