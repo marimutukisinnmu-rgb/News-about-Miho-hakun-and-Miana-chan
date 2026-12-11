@@ -13,7 +13,7 @@
   const $ = (id) => document.getElementById(id);
   const state = {
     supabase:null,user:null,profile:null,isAdmin:false,threadId:null,thread:null,
-    postsLoaded:0,totalPosts:0,lastPostId:null,oldestPostId:null,threadOffset:0,threadTotal:0,
+    postsLoaded:0,totalPosts:0,lastPostId:null,oldestPostId:null,threadOffset:0,threadTotal:0,postsCache:[],hasOlderPosts:false,
     searchTerm:"",busy:false,timer:null,canManageThread:false,myPostIds:new Set(),enterSends:false
   };
 
@@ -274,43 +274,55 @@
   async function loadPostPage(append) {
     if(!state.threadId)return;
     let query=state.supabase.from("ch31_posts")
-      .select("id, thread_id, display_name, body, created_at",append?{}:{count:"exact"})
+      .select("id, thread_id, display_name, body, created_at")
       .eq("thread_id",state.threadId);
     if(append&&state.oldestPostId!==null){
-      query=query.lt("id",state.oldestPostId).order("id",{ascending:false}).limit(POST_PAGE_SIZE);
+      query=query.lt("id",state.oldestPostId).order("id",{ascending:false}).limit(POST_PAGE_SIZE+1);
     }else{
-      query=query.order("id",{ascending:false}).limit(POST_PAGE_SIZE);
+      query=query.order("id",{ascending:false}).limit(POST_PAGE_SIZE+1);
     }
     const result=await query;
     if(result.error){notice("投稿を読み込めませんでした。","error");if(!append)$("postList").replaceChildren(node("div","empty-state",errorText(result.error)));return;}
-    const posts=(result.data||[]).slice().reverse();
+    const raw=result.data||[];
+    state.hasOlderPosts=raw.length>POST_PAGE_SIZE;
+    const posts=raw.slice(0,POST_PAGE_SIZE).reverse();
     if(!append){
-      $("postList").replaceChildren();state.postsLoaded=0;state.totalPosts=result.count||posts.length;
+      $("postList").replaceChildren();state.postsLoaded=0;state.postsCache=[];
       state.lastPostId=posts.length?posts[posts.length-1].id:null;
       state.oldestPostId=posts.length?posts[0].id:null;
     }else if(posts.length){
+      state.oldestPostId=posts[0].id;
+    }
+    if(append){
+      state.postsCache=posts.concat(state.postsCache);
       const fragment=document.createDocumentFragment();
       posts.forEach(post=>fragment.append(postElement(post)));
       $("postList").insertBefore(fragment,$("postList").firstChild);
-      state.oldestPostId=posts[0].id;
+    }else{
+      state.postsCache=posts;
+      posts.forEach(post=>$("postList").append(postElement(post)));
     }
-    state.postsLoaded+=posts.length;
-    $("postCount").textContent=state.totalPosts+"件";
-    $("olderPostsButton").hidden=state.postsLoaded>=state.totalPosts||posts.length===0;
+    state.postsLoaded=state.postsCache.length;
+    state.totalPosts=state.postsLoaded;
+    $("postCount").textContent=state.hasOlderPosts?state.postsLoaded+"件以上":state.postsLoaded+"件";
+    $("olderPostsButton").hidden=!state.hasOlderPosts;
   }
   async function reloadPosts() {
     if(!state.threadId)return;
     const result=await state.supabase.from("ch31_posts")
-      .select("id, thread_id, display_name, body, created_at",{count:"exact"})
-      .eq("thread_id",state.threadId).order("id",{ascending:false}).limit(POST_PAGE_SIZE);
+      .select("id, thread_id, display_name, body, created_at")
+      .eq("thread_id",state.threadId).order("id",{ascending:false}).limit(POST_PAGE_SIZE+1);
     if(result.error){notice("投稿を再読み込みできませんでした。","error");return;}
-    const posts=(result.data||[]).slice().reverse();
+    const raw=result.data||[];
+    state.hasOlderPosts=raw.length>POST_PAGE_SIZE;
+    const posts=raw.slice(0,POST_PAGE_SIZE).reverse();
+    state.postsCache=posts;
     $("postList").replaceChildren(...posts.map(postElement));
-    state.postsLoaded=posts.length;state.totalPosts=result.count||posts.length;
+    state.postsLoaded=posts.length;state.totalPosts=posts.length;
     state.oldestPostId=posts.length?posts[0].id:null;
     state.lastPostId=posts.length?posts[posts.length-1].id:null;
-    $("postCount").textContent=state.totalPosts+"件";
-    $("olderPostsButton").hidden=state.postsLoaded>=state.totalPosts;
+    $("postCount").textContent=state.hasOlderPosts?posts.length+"件以上":posts.length+"件";
+    $("olderPostsButton").hidden=!state.hasOlderPosts;
   }
   async function refreshNewPosts() {
     if(!state.threadId||state.lastPostId===null)return;
@@ -321,10 +333,10 @@
     if(result.error||!result.data||!result.data.length)return;
     if(state.user)await refreshThreadPermissions();
     result.data.forEach(post=>{
-      $("postList").append(postElement(post));state.lastPostId=post.id;
+      state.postsCache.push(post);$("postList").append(postElement(post));state.lastPostId=post.id;
       state.postsLoaded+=1;state.totalPosts+=1;
     });
-    $("postCount").textContent=state.totalPosts+"件";
+    $("postCount").textContent=state.hasOlderPosts?state.postsLoaded+"件以上":state.totalPosts+"件";
     if($("postList").lastElementChild)$("postList").lastElementChild.scrollIntoView({block:"nearest"});
   }
   async function loadAdminReports() {
@@ -380,7 +392,7 @@
     const result=await state.supabase.from("ch31_threads")
       .select("id, title, created_at, updated_at").eq("id",id).maybeSingle();
     if(result.error||!result.data){notice("指定されたスレッドが見つかりません。","error");return;}
-    state.threadId=id;state.thread=result.data;state.postsLoaded=0;state.totalPosts=0;state.lastPostId=null;state.oldestPostId=null;
+    state.threadId=id;state.thread=result.data;state.postsLoaded=0;state.totalPosts=0;state.lastPostId=null;state.oldestPostId=null;state.postsCache=[];state.hasOlderPosts=false;
     state.canManageThread=false;state.myPostIds=new Set();
     $("listView").hidden=true;$("detailView").hidden=false;
     $("detailTitle").textContent=state.thread.title;
@@ -389,7 +401,7 @@
     $("replyBody").value="";$("replyCharCount").textContent="0 / 2,000";
     // 会話履歴の取得を最優先。権限確認RPCは並行実行し、表示をブロックさせない。
     const permissionTask=refreshThreadPermissions().then(()=>{
-      if(state.threadId===id)return reloadPosts();
+      if(state.threadId===id)$("postList").replaceChildren(...state.postsCache.map(postElement));
     });
     await loadPostPage(false);
     void permissionTask;
