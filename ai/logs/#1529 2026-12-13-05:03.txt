@@ -45,5 +45,4 @@
 - [ウェザーニュース・週間天気予報](https://weathernews.com/news/ja/japan/2026/12/12/weather-112/) — 12月12日掲載
 - [熊本日日新聞・共同通信配信の全国ニュース](https://kumanichi.com/news/zenkoku/main?page=2) — 12月12日掲載
 - [The Japan Times・日本の政治ニュース](https://www.japantimes.co.jp/news/japan/politics/h/) — 12月11日掲載の記事を含む
-- [全国の開店予定情報](https://github.com/marimutukisinnmu-rgb/japan-store-openings-json/blob/main/json/latest.json) — 12月13日04時18分09秒更新
 ↑i↑
