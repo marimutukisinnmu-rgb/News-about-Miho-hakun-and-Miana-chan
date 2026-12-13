@@ -46,7 +46,6 @@
 - [気象庁・警報と注意報](https://www.jma.go.jp/bosai/warning/)（12月13日11時04分更新）
 - [国内ニュースの午後版まとめ](https://www.eitaro.org/headline.html)（12月13日15時更新）
 - [全国ニュース一覧](https://www.kfb.co.jp/news/ann?category=1&id=000512882)
-- [全国の開店予定情報](https://github.com/marimutukisinnmu-rgb/japan-store-openings-json)
 - [日経平均の終値記録](https://mail.nikkeiyosoku.com/nikkei/relation_usdjpy/)
 - [日本銀行・外国為替市況](https://www.boj.or.jp/en/statistics/market/forex/fxdaily/fxlist/fx261211.pdf)
 
