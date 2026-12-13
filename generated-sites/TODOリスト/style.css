@@ -35,3 +35,16 @@ footer{padding:12px 5px 26px;color:var(--muted);font-size:.82rem}footer p{margin
 @media(max-width:650px){body{padding:15px}.topbar{margin-bottom:25px}.panel{padding:17px;border-radius:15px}.form-grid{grid-template-columns:1fr 1fr}.field-wide{grid-column:1/-1}.stats{gap:8px}.stat{padding:11px}.stat strong{font-size:1.5rem}.task-main{display:block}.task-date{display:block;margin-top:4px}}
 @media(max-width:390px){.form-grid{grid-template-columns:1fr}.field-wide{grid-column:auto}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.back-link{font-size:.82rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+/* MHN account / cloud sync */
+.account-panel{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:0 0 24px;padding:15px 18px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.9);box-shadow:var(--shadow)}
+.account-copy{min-width:0}.account-copy strong{display:block;font-size:.94rem}.account-copy p{margin:3px 0 0;color:var(--muted);font-size:.82rem;overflow-wrap:anywhere}
+.account-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.account-link,.account-button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:7px 11px;border:1px solid var(--line);border-radius:9px;background:#f7f9fc;color:var(--blue);font-size:.84rem;font-weight:800;text-decoration:none}
+.account-button{cursor:pointer;color:var(--ink)}.account-link:hover,.account-button:hover{background:var(--blue-light);border-color:#a9c0ff}
+.account-button:disabled{opacity:.55;cursor:not-allowed}
+.import-dialog{width:min(560px,calc(100% - 28px));border:1px solid var(--line);border-radius:17px;padding:0;box-shadow:0 20px 70px #14213d33;color:var(--ink)}
+.import-dialog::backdrop{background:#14213d77}.import-content{padding:24px}.import-content h2{margin:0 0 12px;font-size:1.2rem}.import-content p{line-height:1.7}.import-note{padding:12px;border-radius:10px;background:#f3f6fc;color:var(--muted);font-size:.86rem}
+.import-content .dialog-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:18px}
+.import-content button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:560px){.account-panel{align-items:flex-start;flex-direction:column}.account-actions{justify-content:flex-start}.import-content{padding:18px}.import-content .dialog-actions{flex-direction:column-reverse}.import-content .dialog-actions button{width:100%}}
