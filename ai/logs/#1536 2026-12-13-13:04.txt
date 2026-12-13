@@ -57,5 +57,4 @@
 - [気象庁・警報・注意報](https://www.jma.go.jp/bosai/map.html?os=___)（ページ表示の最新更新時刻：12月13日1時20分）
 - [全国ニュース・国内の主な記事](https://www.eitaro.org/headline.html)（12月13日12時更新）
 - [熊本日日新聞・全国ニュース](https://kumanichi.com/news/zenkoku?page=16)（12月13日午前掲載分）
-- [全国 開店予定情報](https://github.com/marimutukisinnmu-rgb/japan-store-openings-json/blob/main/json/latest.json)（12月13日10時10分更新）
 ↑i↑
