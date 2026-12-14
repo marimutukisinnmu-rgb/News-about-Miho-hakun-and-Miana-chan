@@ -40,5 +40,4 @@
 - [警察庁などの国際共同捜査に関する報道](https://news.livedoor.com/article/detail/33059546/)
 - [Yahoo!天気・災害：全国の天気](https://weather.yahoo.co.jp/weather/?a8=4HmERHely_dB5dqSB)（12月15日2時発表）
 - [気象庁：警報・注意報](https://www.jma.go.jp/bosai/warning/)
-- [全国の開店予定情報](https://github.com/marimutukisinnmu-rgb/japan-store-openings-json/blob/main/json/latest.json)（12月15日3時19分更新）
 ↑i↑
