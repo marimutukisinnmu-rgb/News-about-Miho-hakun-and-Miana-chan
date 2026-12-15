@@ -45,5 +45,5 @@
 - 熊本日日新聞社：[全国ニュース](https://kumanichi.com/news/zenkoku?page=175)
 - 日経平均プロフィル：[2026年12月15日 日次サマリー](https://indexes.nikkei.co.jp/nkave/archives/summary?dt=09112026&idx=nk225)
 - 日本銀行：[2026年12月15日 外国為替市況](https://www.boj.or.jp/statistics/market/forex/fxdaily/fxlist/fx261215.pdf)
-- 開店予定情報：[全国の開店予定一覧](https://github.com/marimutukisinnmu-rgb/japan-store-openings-json/blob/main/json/latest.json)（更新 15日20時19分）
+- 開店予定情報：[開催概要（公式発表）](https://www.fwinc.co.jp/news/115658/)（15日現在の予定）
 ↑i↑
