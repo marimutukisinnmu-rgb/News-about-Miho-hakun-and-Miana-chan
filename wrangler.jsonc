@@ -6,6 +6,6 @@
     "enabled": true
   },
   "assets": {
-    "directory": "./31ch"
+    "directory": "."
   }
 }
