@@ -1,0 +1,3 @@
+# MHN admin route
+/admin/ /admin 308
+/admin /admin.html 200
