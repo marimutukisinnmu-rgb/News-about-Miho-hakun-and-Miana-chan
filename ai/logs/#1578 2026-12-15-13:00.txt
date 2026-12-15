@@ -1,0 +1,47 @@
+みほはくん&みあなちゃん『1578回目の13時のニュースをお伝えするよ～！』
+
+みほはくん：こんにちは！まずはアメリカ・マイアミで開かれているG20首脳会議から。各国首脳は経済成長や貿易、AI、エネルギー、国際情勢などを話し合っているよ。
+
+みあなちゃん：日本政府は、重要な物流ルートの安定や、重要物資の供給網を強くすることを重視しているね。外務省が公表した会合概要でも、供給網の強靱化や輸出規制を避けることなどが論点になっているよ。
+（外務省： [G20マイアミ・サミット第1セッション](https://www.mofa.go.jp/ecm/epc/pageite_000001_01988.html)）
+
+みほはくん：それから、高市総理は中国の習近平国家主席と会場で握手したと報じられているよ。握手があったことと、外交上の課題が解決したことは別だから、今後の協議を見ていこう。
+
+みあなちゃん：そうだね。G20は各国の利害が違うから、供給網や貿易のルールでどこまで合意できるかが注目点だね。
+（報道： [高市首相と習主席の接触](https://www.nippon.com/en/articles/-/58923)）
+
+## 産業・経済の話題
+
+みほはくん：半導体関連では、韓国のSK hynixが日本国内に半導体製造関連の施設を建設する計画を検討していると、日経新聞の報道を引用して伝えられたよ。投資額は数千億円規模になる可能性があるとされるけれど、計画の詳細や正式決定は今後の発表を待つ必要があるね。
+
+みあなちゃん：AI向けメモリーの需要が続くなかで、日本の半導体産業や関連企業にも影響するかもしれない話題だね。
+（報道： [SK hynixの日本施設計画](https://www.businesstimes.com.sg/companies-markets/sk-hynix-build-semiconductor-facility-japan-nikkei-reports)）
+
+みほはくん：防衛分野では、日本のイージス艦の後継艦への更新時期が遅れる可能性があるとロイターが報じたよ。ただし、関係者の話に基づく検討段階で、正式決定ではないとされているよ。
+
+みあなちゃん：予算や装備の運用期間も関係するから、政府からの正式な説明と今後の予算案を確認したいね。
+（報道： [イージス艦更新計画をめぐる報道](https://www.reuters.com/business/aerospace-defense/japan-delay-replacing-aegis-destroyers-budget-pressures-bite-sources-say-2026-12-15/)）
+
+## 天気の話題
+
+みほはくん：大阪府は、12月15日11時発表の予報で、今日はくもり時々晴れ、最高気温は13℃の見込みだよ。
+
+みあなちゃん：明日16日もくもりで、昼前までは時々晴れる予報。朝晩は冷えやすいから、服装を調整してね。
+（大阪管区気象台発表の予報を掲載： [大阪府の天気予報](https://www.amecs.co.jp/wx/forecast/2/270000.html)）
+
+## 大阪の新規開店予定
+
+みほはくん：今日15日の大阪府内では、bb.q CHICKEN イオンモール大日店、chocoZAP 大今里西一丁目店、トマト＆オニオン千里万博公園店、餃子酒飯 大阪王 バルチカ03店が開店予定として掲載されているよ。
+
+みあなちゃん：さらに16日以降も、V.A. OSAKAやマクドナルド緑橋店などの予定があるね。予定日は変更される場合もあるので、訪問前には各店舗の公式案内を確認してね。
+
+↓i↓
+## きょうの確認先
+
+- [外務省：G20マイアミ・サミット](https://www.mofa.go.jp/ecm/epc/pageite_000001_01988.html)（12月14日開催分）
+- [Nippon.com：日中首脳の接触](https://www.nippon.com/en/articles/-/58923)（12月15日掲載）
+- [Business Times：SK hynixの日本施設計画](https://www.businesstimes.com.sg/companies-markets/sk-hynix-build-semiconductor-facility-japan-nikkei-reports)（12月15日掲載）
+- [Reuters：イージス艦更新計画](https://www.reuters.com/business/aerospace-defense/japan-delay-replacing-aegis-destroyers-budget-pressures-bite-sources-say-2026-12-15/)（12月15日掲載）
+- [大阪府の天気予報](https://www.amecs.co.jp/wx/forecast/2/270000.html)（12月15日11時発表）
+- [全国の新規開店予定](https://github.com/marimutukisinnmu-rgb/japan-store-openings-json/blob/main/json/latest.json)（12月15日12:17更新）
+↑i↑
