@@ -178,6 +178,7 @@ Deno.serve(async (req: Request) => {
       .select(REQUEST_FIELDS, { count: "exact" })
       .eq("requester_user_id", userId)
       .eq("source_page", pagePath)
+      .eq("status", "new")
       .like("message", "[HTML制作依頼]%")
       .order("submitted_at", { ascending: false })
       .order("id", { ascending: false })
@@ -227,6 +228,7 @@ Deno.serve(async (req: Request) => {
       .select("id, message, source_page")
       .eq("id", body.requestId)
       .eq("requester_user_id", userId)
+      .eq("status", "new")
       .maybeSingle();
 
     if (requestError) {
