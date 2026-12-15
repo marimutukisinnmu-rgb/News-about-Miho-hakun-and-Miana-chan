@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#153b32">
+<meta name="description" content="色や飾りを選んで、自分だけのクリスマスカードを作れる無料のカード工房です。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'self';">
+<title>クリスマスカード工房</title>
+<link rel="stylesheet" href="./style.css">
+<script src="./app.js" defer></script>
+</head>
+<body>
+<div class="snow" aria-hidden="true">✦　　❄　　　✧　　❄　　✦　　❄　　✧</div>
+<main class="shell">
+<header class="topbar"><a class="brand" href="../../index.html">MHN <span>HTML WORKS</span></a><a href="../../htmlshow.html" class="back">作品一覧へ戻る</a></header>
+<section class="intro"><p class="eyebrow">CHRISTMAS · CARD STUDIO</p><h1>クリスマスカード工房 <span>🎄</span></h1><p>好きな色、飾り、メッセージを選んで、世界にひとつのカードを作ろう。</p></section>
+<div class="workspace">
+<section class="editor panel" aria-labelledby="editTitle">
+<div class="section-heading"><span>✦</span><h2 id="editTitle">カードをデザイン</h2></div>
+<label class="field">カードのタイトル<input id="heading" maxlength="32" value="Merry Christmas!"></label>
+<label class="field">メッセージ<textarea id="message" maxlength="280" rows="5">すてきなクリスマスになりますように。
+あたたかくて、笑顔いっぱいの一日を！</textarea></label>
+<div class="two">
+<label class="field">贈る相手<input id="to" maxlength="30" placeholder="〇〇さんへ"></label>
+<label class="field">贈り主<input id="from" maxlength="30" placeholder="〇〇より"></label>
+</div>
+<fieldset><legend>カードの色</legend><div class="swatches">
+<label class="swatch"><input type="radio" name="theme" value="forest" checked><span class="dot forest"></span><span>森の緑</span></label>
+<label class="swatch"><input type="radio" name="theme" value="berry"><span class="dot berry"></span><span>ベリー</span></label>
+<label class="swatch"><input type="radio" name="theme" value="snow"><span class="dot snowdot"></span><span>雪の夜</span></label>
+<label class="swatch"><input type="radio" name="theme" value="gold"><span class="dot gold"></span><span>星の金</span></label>
+</div></fieldset>
+<fieldset><legend>飾りを選ぶ</legend><div class="decorations">
+<label><input type="radio" name="decor" value="🎄" checked><span>🎄</span></label>
+<label><input type="radio" name="decor" value="🎅"><span>🎅</span></label>
+<label><input type="radio" name="decor" value="⛄"><span>⛄</span></label>
+<label><input type="radio" name="decor" value="🦌"><span>🦌</span></label>
+<label><input type="radio" name="decor" value="🔔"><span>🔔</span></label>
+<label><input type="radio" name="decor" value="🎁"><span>🎁</span></label>
+<label><input type="radio" name="decor" value="❄️"><span>❄️</span></label>
+</div></fieldset>
+<label class="field">文字の雰囲気<select id="font"><option value="serif">クラシック</option><option value="sans">すっきり</option><option value="round">まる文字</option></select></label>
+<div class="actions"><button id="save" class="button secondary" type="button">下書きを保存</button><button id="reset" class="button ghost" type="button">初期状態に戻す</button></div>
+<p id="status" class="status" role="status" aria-live="polite"></p>
+</section>
+<section class="preview-area" aria-labelledby="previewTitle">
+<div class="preview-head"><div class="section-heading"><span>✧</span><h2 id="previewTitle">プレビュー</h2></div><span class="live">LIVE PREVIEW</span></div>
+<article id="card" class="card forest">
+<div class="card-stars" aria-hidden="true">✦　·　✧　　　✦　　·　✧</div>
+<div class="card-inner"><p id="cardTo" class="card-to"></p><div id="cardDecor" class="card-decor">🎄</div><h2 id="cardHeading">Merry Christmas!</h2><div class="ornament"></div><p id="cardMessage" class="card-message"></p><p id="cardFrom" class="card-from"></p><div class="card-bottom">✧　❄　✦　❄　✧</div></div>
+</article>
+<div class="print-note">プレビューを確認したら、印刷ボタンでカードにできます。</div>
+<button id="print" class="button print-button" type="button">🖨️　カードを印刷する</button>
+<p class="privacy">入力した内容はこのブラウザ内に保存できます。サーバーには送信しません。</p>
+</section>
+</div>
+<footer>クリスマスカード工房 · たのしい冬のひとときを。</footer>
+</main>
+</body>
+</html>
