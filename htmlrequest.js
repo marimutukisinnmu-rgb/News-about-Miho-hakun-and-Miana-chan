@@ -11,10 +11,13 @@
   let supabaseClient = null;
 
   const draftStatus = document.getElementById("requestDraftStatus");
-  const draftStorageKey = "mhn-html-request-draft:v1:" + window.location.pathname;
+  const draftStoragePrefix = "mhn-html-request-draft:v1:" + window.location.pathname + ":";
+  let draftStorageKey = null;
+  let activeDraftUserId = null;
   const draftFieldNames = ["nickname", "title", "description", "features", "other"];
 
   function restoreDraft() {
+    if (!draftStorageKey) return;
     try {
       const raw = window.localStorage.getItem(draftStorageKey);
       if (!raw) return;
@@ -31,6 +34,7 @@
   }
 
   function saveDraft() {
+    if (!draftStorageKey) return;
     const draft = {};
     let hasContent = false;
     for (const name of draftFieldNames) {
@@ -52,7 +56,6 @@
     }
   }
 
-  restoreDraft();
   form.addEventListener("input", saveDraft);
   form.addEventListener("change", saveDraft);
 
@@ -60,6 +63,13 @@
     const loggedIn = Boolean(session && session.user);
     form.hidden = !loggedIn;
     if (loginRequired) loginRequired.hidden = loggedIn;
+    const nextUserId = loggedIn && session.user.id ? session.user.id : null;
+    if (nextUserId !== activeDraftUserId) {
+      form.reset();
+      activeDraftUserId = nextUserId;
+      draftStorageKey = nextUserId ? draftStoragePrefix + encodeURIComponent(nextUserId) : null;
+      if (nextUserId) restoreDraft();
+    }
     if (loginAccount) {
       loginAccount.hidden = !loggedIn;
       loginAccount.textContent = loggedIn
