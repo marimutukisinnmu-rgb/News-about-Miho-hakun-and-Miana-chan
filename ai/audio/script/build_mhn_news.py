@@ -687,12 +687,14 @@ def synthesize():
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=("build", "synthesize"))
+    parser.add_argument("command", choices=("build", "synthesize", "index"))
     args = parser.parse_args()
     if args.command == "build":
         build()
-    else:
+    elif args.command == "synthesize":
         synthesize()
+    else:
+        update_indexes()
 
 
 if __name__ == "__main__":
