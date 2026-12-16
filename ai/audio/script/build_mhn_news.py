@@ -705,3 +705,5 @@ if __name__ == "__main__":
         raise
 
 # Trigger the MHN media pipeline after workflow updates.
+
+# Re-run after the optional R2 upload guard was simplified.
