@@ -36,6 +36,7 @@
 
 みほはくん「ほかにも兵庫県のウェンディーズ・ファーストキッチン 神戸三宮店や、福岡県のchocoZAP 行橋行事店などがあるよ。営業時間や実際の営業開始状況は、お店の公式案内で確認してね。」
 
+↓i↓
 ## きょうの確認先
 
 - [米中首脳会談の報道（FNN、2026年12月16日）](https://www.fnn.jp/articles/-/1172415)
@@ -44,4 +45,4 @@
 - [日本の11月貿易統計（AP、2026年12月16日）](https://apnews.com/article/67f81b31d8ed5e7bbba6def592870ba9)
 - [気象庁の天気予報（2026年12月16日11時発表）](https://www.jma.go.jp/bosai/map.html?contents=forecast)
 - [全国の新規開店情報（2026年12月16日13:16更新）](https://github.com/marimutukisinnmu-rgb/japan-store-openings-json/blob/main/json/latest.json)
-
+↑i↑
