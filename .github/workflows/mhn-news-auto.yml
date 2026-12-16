@@ -58,6 +58,64 @@ jobs:
         run: |
           python ai/audio/script/build_mhn_news.py synthesize
 
+      - name: Install FFmpeg and Japanese fonts
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-cjk
+
+      - name: Render MP4 and thumbnail
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          data = json.loads(Path("output/news-data.json").read_text(encoding="utf-8"))
+          title = [
+              "MHN NEWS",
+              f"#{data['number']}  |  {data['date']}  {data['hour']:02d}:00 JST",
+              "みほはくん ＆ みあなちゃん",
+              "最新ニュース ・ 天気予報 ・ 開店情報",
+          ]
+          Path("output/video-title.txt").write_text("\\n".join(title), encoding="utf-8")
+          PY
+
+          FONT="/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
+          test -f "$FONT"
+          ffmpeg -y \
+            -f lavfi -i "color=c=0x101b35:s=1280x720:r=30" \
+            -i output/mhn-news.wav \
+            -vf "drawtext=fontfile=$FONT:textfile=output/video-title.txt:fontcolor=white:fontsize=54:line_spacing=24:x=(w-text_w)/2:y=(h-text_h)/2:box=1:boxcolor=0x000000@0.25:boxborderw=30" \
+            -c:v libx264 -preset veryfast -tune stillimage -pix_fmt yuv420p \
+            -c:a aac -b:a 192k -shortest -movflags +faststart output/mhn-news.mp4
+
+          ffmpeg -y \
+            -f lavfi -i "color=c=0x101b35:s=1280x720" \
+            -vf "drawtext=fontfile=$FONT:textfile=output/video-title.txt:fontcolor=white:fontsize=54:line_spacing=24:x=(w-text_w)/2:y=(h-text_h)/2:box=1:boxcolor=0x000000@0.25:boxborderw=30" \
+            -frames:v 1 output/mhn-thumbnail.png
+
+          test -s output/mhn-news.mp4
+          test -s output/mhn-thumbnail.png
+          ls -lh output/mhn-news.mp4 output/mhn-thumbnail.png
+
+      - name: Upload MP4 and thumbnail to Cloudflare R2
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' && secrets.MHN_R2_BUCKET != '' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          MHN_R2_BUCKET: ${{ secrets.MHN_R2_BUCKET }}
+        shell: bash
+        run: |
+          LOG_PATH="$(cat output/log-path.txt)"
+          OBJECT_NAME="$(basename "$LOG_PATH" .txt)"
+          npx --yes wrangler@4 r2 object put "$MHN_R2_BUCKET/mhn/$OBJECT_NAME.mp4" --file output/mhn-news.mp4 --remote
+          npx --yes wrangler@4 r2 object put "$MHN_R2_BUCKET/mhn/$OBJECT_NAME-thumbnail.png" --file output/mhn-thumbnail.png --remote
+
+      - name: Note when R2 credentials are not configured
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN == '' || secrets.CLOUDFLARE_ACCOUNT_ID == '' || secrets.MHN_R2_BUCKET == '' }}
+        run: echo "R2 upload skipped: configure CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, and MHN_R2_BUCKET repository secrets."
+
       - name: Commit generated MHN news log
         shell: bash
         run: |
