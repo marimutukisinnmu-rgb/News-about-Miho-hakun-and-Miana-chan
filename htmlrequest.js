@@ -10,6 +10,52 @@
   const loginAccount = document.getElementById("loginAccount");
   let supabaseClient = null;
 
+  const draftStatus = document.getElementById("requestDraftStatus");
+  const draftStorageKey = "mhn-html-request-draft:v1:" + window.location.pathname;
+  const draftFieldNames = ["nickname", "title", "description", "features", "other"];
+
+  function restoreDraft() {
+    try {
+      const raw = window.localStorage.getItem(draftStorageKey);
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      if (!draft || typeof draft !== "object" || Array.isArray(draft)) return;
+      for (const name of draftFieldNames) {
+        const field = form.elements.namedItem(name);
+        if (field && typeof draft[name] === "string") field.value = draft[name];
+      }
+      if (draftStatus) draftStatus.textContent = "保存済みの下書きを復元しました。この端末のブラウザ内だけに保存されています。";
+    } catch (_) {
+      if (draftStatus) draftStatus.textContent = "下書きを読み込めませんでした。このブラウザでは保存機能が制限されている可能性があります。";
+    }
+  }
+
+  function saveDraft() {
+    const draft = {};
+    let hasContent = false;
+    for (const name of draftFieldNames) {
+      const field = form.elements.namedItem(name);
+      const value = field ? String(field.value || "") : "";
+      draft[name] = value;
+      if (value.trim()) hasContent = true;
+    }
+    try {
+      if (hasContent) {
+        window.localStorage.setItem(draftStorageKey, JSON.stringify(draft));
+        if (draftStatus) draftStatus.textContent = "下書きをこのブラウザに保存しました。";
+      } else {
+        window.localStorage.removeItem(draftStorageKey);
+        if (draftStatus) draftStatus.textContent = "入力内容はまだありません。";
+      }
+    } catch (_) {
+      if (draftStatus) draftStatus.textContent = "下書きを保存できませんでした。ブラウザの保存設定を確認してください。";
+    }
+  }
+
+  restoreDraft();
+  form.addEventListener("input", saveDraft);
+  form.addEventListener("change", saveDraft);
+
   function setAuthState(session) {
     const loggedIn = Boolean(session && session.user);
     form.hidden = !loggedIn;
@@ -120,7 +166,9 @@
         }
         return;
       }
+      try { window.localStorage.removeItem(draftStorageKey); } catch (_) { /* Keep submission success independent of local storage. */ }
       form.reset();
+      if (draftStatus) draftStatus.textContent = "送信が完了したため、保存していた下書きを削除しました。";
       status.textContent = "依頼を受け付けました。運営が内容を確認します。公開が決まるまでは、依頼内容や成果物は公開されません。";
       window.dispatchEvent(new Event("mhn:html-request-submitted"));
     } catch (_) {
