@@ -63,6 +63,7 @@
 
 **みほはくん：** 食品店、飲食店、専門店、サービス施設までいろいろだね。掲載情報は予定を含むので、実際の営業開始や営業時間は各店舗の公式案内も確認してね。
 
+↓i↓
 ## きょうの確認先
 
 - [G20・国際情勢の報道](https://www.bloomberg.com/)
@@ -70,6 +71,8 @@
 - [東京市場・為替の市況](https://hirose-fx.co.jp/contents/news/MaView?from=3&hrsCrpIdx=0&hrsCrpNo=194986)
 - [気象庁・防災情報](https://www.jma.go.jp/bosai/)
 - [全国の開店予定情報](https://github.com/marimutukisinnmu-rgb/japan-store-openings-json/blob/main/json/latest.json)
+
+↑i↑
 
 **みほはくん：** 以上、12月16日18時のニュースでした！
 
