@@ -243,13 +243,6 @@ jobs:
           print(f"Combined test audio: {combined} ({combined.stat().st_size} bytes)")
           PY
 
-      - name: Convert combined WAV to MP3
-        if: inputs.mode == 'test'
-        shell: bash
-        run: |
-          ffmpeg -y -i output/mhn-voice-test.wav -codec:a libmp3lame -q:a 2 output/mhn-voice-test.mp3
-          test -s output/mhn-voice-test.mp3
-
       - name: Show engine logs on failure
         if: failure()
         shell: bash
