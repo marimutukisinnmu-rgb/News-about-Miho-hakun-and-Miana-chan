@@ -703,3 +703,5 @@ if __name__ == "__main__":
     except Exception as exc:
         print(f"ERROR: {type(exc).__name__}: {exc}", file=sys.stderr)
         raise
+
+# Trigger the MHN media pipeline after workflow updates.
