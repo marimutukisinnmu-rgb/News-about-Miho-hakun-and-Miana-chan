@@ -10,6 +10,7 @@ on:
       - main
     paths:
       - "ai/audio/script/build_mhn_news.py"
+      - ".github/workflows/mhn-news-auto.yml"
 
 permissions:
   contents: write
