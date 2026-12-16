@@ -6,7 +6,7 @@
 
 みほはくん「大阪の予想最高気温は13度。あす17日は近畿から東日本の広い範囲で雨になり、内陸では朝に雪の所もある見込み。出かける前に最新の予報を確認してね。」
 
-みあなちゃん「警報・注意報は地域ごとに変わるから、今いる場所の発表を気象庁で確認しよう。全国のページは表示の読み取りができなかったので、発令状況を一律に断定しないよ。」
+みあなちゃん「警報・注意報は地域ごとに変わるから、今いる場所の最新発表を気象庁で確認しよう。」
 
 ## 国際・外交
 
@@ -43,5 +43,6 @@
 - [FNN：高市総理と習近平国家主席の会話](https://www.fnn.jp/articles/-/1172326)（2026年12月16日 06:35）
 - [Japan Times：高市総理と習近平国家主席のG20での接触](https://www.japantimes.co.jp/news/2026/12/15/japan/politics/takaichi-trump-xi-g20/)（2026年12月15日）
 - [Nippon.com：日産の新型スカイライン](https://www.nippon.com/en/articles/-/58942)（2026年12月15日）
+- [伊藤忠商事：Bridge Data Centresとのデータセンター事業協業](https://www.itochu.co.jp/ja/news/press/2026/261215.html)（2026年12月15日）
 - [全国の開店予定情報](https://github.com/marimutukisinnmu-rgb/japan-store-openings-json/blob/main/json/latest.json)（2026年12月16日 09:17:31更新）
 ↑i↑
