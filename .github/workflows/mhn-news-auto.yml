@@ -1,0 +1,97 @@
+name: MHN News Auto
+
+on:
+  schedule:
+    # GitHub Actions schedules use UTC. 01:00 UTC = 10:00 JST.
+    - cron: "1 * * * *"
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "ai/audio/script/build_mhn_news.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mhn-news-auto-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Build news script from live sources
+        shell: bash
+        run: |
+          python ai/audio/script/build_mhn_news.py build
+
+      - name: Start VOICEVOX CPU engine
+        shell: bash
+        run: |
+          docker pull voicevox/voicevox_engine:cpu-latest
+          docker run -d --name mhn-voicevox -p 127.0.0.1:50021:50021 voicevox/voicevox_engine:cpu-latest
+
+      - name: Wait for VOICEVOX API
+        shell: bash
+        run: |
+          for attempt in $(seq 1 120); do
+            if curl --fail --silent http://127.0.0.1:50021/speakers -o /tmp/voicevox-speakers.json; then
+              echo "VOICEVOX API is ready."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "VOICEVOX did not become ready in time."
+          docker logs mhn-voicevox || true
+          exit 1
+
+      - name: Generate WAV with みほはくん and みあなちゃん
+        shell: bash
+        run: |
+          python ai/audio/script/build_mhn_news.py synthesize
+
+      - name: Commit generated MHN news log
+        shell: bash
+        run: |
+          LOG_PATH="$(cat output/log-path.txt)"
+          test -f "$LOG_PATH"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$LOG_PATH"
+          git diff --cached --quiet && {
+            echo "No new log changes to commit."
+            exit 0
+          }
+          git commit -m "news: generate MHN $(basename "$LOG_PATH")"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Show generated report summary
+        if: always()
+        shell: bash
+        run: |
+          if [ -f output/summary.md ]; then
+            cat output/summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload generated transcript and WAV
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mhn-news-output-${{ github.run_number }}
+          path: output/*
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Show VOICEVOX engine logs on failure
+        if: failure()
+        shell: bash
+        run: docker logs mhn-voicevox || true
