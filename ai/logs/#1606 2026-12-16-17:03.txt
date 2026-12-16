@@ -34,6 +34,7 @@
 
 みあなちゃん「今日は掲載情報の対象期間が長いから、過去の開店日とこれからの予定を区別して見てね。店舗ごとの営業開始時刻や営業状況は、各店舗の公式案内で確認しよう！」
 
+↓i↓
 ## きょうの確認先
 
 - [気象庁・天気予報](https://www.jma.go.jp/bosai/map.html?contents=forecast)（12月16日17時発表）
@@ -45,6 +46,8 @@
 - [日経平均大引け](https://www.zaikei.co.jp/article/20261216/882685.html)（12月16日15時31分）
 - [11月の日本の貿易統計に関する報道](https://www.reuters.com/markets/asia/japans-exports-rise-november-surging-imports-weigh-trade-balance-2026-12-16/)
 - [全国の開店予定情報](https://github.com/marimutukisinnmu-rgb/japan-store-openings-json/blob/main/json/latest.json)（12月16日16時17分54秒更新）
+
+↑i↑
 
 みほはくん「今日も最後まで見てくれてありがとう！」
 
