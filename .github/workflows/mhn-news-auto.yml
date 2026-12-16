@@ -2,7 +2,7 @@ name: MHN News Auto
 
 on:
   schedule:
-    # GitHub Actions schedules use UTC. 01:00 UTC = 10:00 JST.
+    # Runs hourly at minute 01 UTC (minute 01 JST; the hour is shifted by +9).
     - cron: "1 * * * *"
   workflow_dispatch:
   push:
