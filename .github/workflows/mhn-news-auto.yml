@@ -83,7 +83,7 @@ jobs:
               "みほはくん ＆ みあなちゃん",
               "最新ニュース ・ 天気予報 ・ 開店情報",
           ]
-          Path("output/video-title.txt").write_text("\\n".join(title), encoding="utf-8")
+          Path("output/video-title.txt").write_text("\n".join(title), encoding="utf-8")
           PY
 
           FONT="/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
