@@ -71,3 +71,21 @@ GitHub Pages の `31ch/index.html` からアクセスします。
 - `supabase/functions/ch31-guest-post/index.ts`：ゲスト投稿・通報の受付
 
 Supabaseプロジェクト `MHN` を使用します。掲示板の投稿内容は公開されるため、メールアドレス・住所・電話番号などの個人情報を書かないでください。
+
+
+## Cloudflare Worker / WebSocket
+
+The `worker/` directory contains an isolated Cloudflare Worker package named `mhn-31ch`.
+It serves the repository root as static assets and adds a read-only WebSocket event
+channel at `/ws/<thread UUID>`. Events contain only a thread UUID and a fixed event
+type; clients then use the existing Supabase RLS-protected reads to refresh posts.
+
+The deployed `mhn` Worker is intentionally not replaced by this change. Deploy
+`worker/wrangler.jsonc` as a separate Worker first, then configure the 31ch page
+to use its public hostname if the deployment uses a separate origin. The current
+client helper uses the same origin by default; use the same-origin custom domain
+or set the helper's `basePath` / host configuration for a separate Worker.
+
+Supabase remains the authority for sign-in, RLS, guest posting, reports, moderation,
+edits and deletes. The notification ingress is server-to-server and must use a
+Worker secret; never put that secret in browser code.
