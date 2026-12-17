@@ -15,12 +15,12 @@ on:
         description: "VOICEVOX style ID for みほはくん (test mode)"
         required: false
         type: string
-        default: "14"
+        default: "8"
       speaker_b:
         description: "VOICEVOX style ID for みあなちゃん (test mode)"
         required: false
         type: string
-        default: "8"
+        default: "108"
       text_a:
         description: "Text spoken by sample A"
         required: false
@@ -205,8 +205,8 @@ jobs:
                   raise RuntimeError(f"Generated WAV is empty: {out_path}")
               print(f"{out_path}: {len(wav_bytes)} bytes, {rate} Hz, {channels} ch")
 
-          a = int(os.environ.get("SPEAKER_A", "14"))
-          b = int(os.environ.get("SPEAKER_B", "8"))
+          a = int(os.environ.get("SPEAKER_A", "8"))
+          b = int(os.environ.get("SPEAKER_B", "108"))
           synthesize(
               "A", a, os.environ.get("TEXT_A", ""),
               number("SPEED_A", "1.0"), number("PITCH_A", "0.0"),
