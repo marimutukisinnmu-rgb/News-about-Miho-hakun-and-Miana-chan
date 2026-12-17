@@ -21,7 +21,7 @@
   function connectThreadRealtime(threadId) {
     if (!window.Ch31Realtime || !threadId) return;
     if (!realtimeClient) {
-      realtimeClient = new window.Ch31Realtime(message => {
+      realtimeClient = new window.Ch31Realtime(state.supabase, message => {
         if (message.threadId !== state.threadId) return;
         if (message.event === "thread_deleted") {
           closeThread(true);
@@ -34,7 +34,7 @@
         }
       });
     }
-    realtimeClient.connect(threadId);
+    void realtimeClient.connect(threadId);
   }
   function disconnectThreadRealtime() {
     if (realtimeClient) realtimeClient.disconnect();
