@@ -695,10 +695,6 @@ def synthesize():
         ))
         output.writeframes(combined_frames)
 
-    # Keep the workflow's existing MP4 renderer and artifact upload working.
-    output_copy = OUTPUT / "mhn-news.wav"
-    output_copy.write_bytes(output_path.read_bytes())
-
     metadata = {
         "number": script_data.get("number"),
         "generated_at": script_data.get("generated_at"),
