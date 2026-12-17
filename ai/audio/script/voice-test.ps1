@@ -3,8 +3,8 @@ param(
     [ValidateSet("List", "Test")]
     [string]$Mode = "List",
 
-    [int]$SpeakerA = 2,
-    [int]$SpeakerB = 3,
+    [int]$SpeakerA = 8,
+    [int]$SpeakerB = 108,
 
     [string]$TextA = "こんにちは！こちらはMHN、みほはくんとみあなちゃんのニュースタイム。ボイスチェックです！",
     [string]$TextB = "続いて、こちらもボイスチェックです。ニュースを聞きやすくお届けできるかな？",

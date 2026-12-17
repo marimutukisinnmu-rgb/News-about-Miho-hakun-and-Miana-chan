@@ -123,12 +123,14 @@ jobs:
         shell: bash
         run: |
           LOG_PATH="$(cat output/log-path.txt)"
+          DAIHON_PATH="$(cat output/daihon-path.txt)"
           test -f "$LOG_PATH"
+          test -f "$DAIHON_PATH"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git pull --rebase origin main
           python ai/audio/script/build_mhn_news.py index
-          git add "$LOG_PATH" ai/number.txt ai/log-index.json ai/log-search-index.json
+          git add "$LOG_PATH" "$DAIHON_PATH" ai/number.txt ai/log-index.json ai/log-search-index.json
           git diff --cached --quiet && {
             echo "No new log or index changes to commit."
             exit 0
