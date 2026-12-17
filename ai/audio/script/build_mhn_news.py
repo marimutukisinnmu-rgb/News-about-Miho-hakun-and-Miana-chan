@@ -30,8 +30,8 @@ OUTPUT = ROOT / "output"
 LOG_DIR = ROOT / "ai" / "logs"
 NUMBER_FILE = ROOT / "ai" / "number.txt"
 
-SPEAKER_A = 14
-SPEAKER_B = 8
+SPEAKER_A = 8
+SPEAKER_B = 108
 
 FEEDS = [
     ("総合", "https://www.nhk.or.jp/rss/news/cat0.xml"),
