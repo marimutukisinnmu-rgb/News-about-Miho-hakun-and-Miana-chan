@@ -10,7 +10,7 @@ GitHub Pages の `31ch/index.html` からアクセスします。
 
 - スレッド一覧（更新日時順）、タイトル検索、ページ追加読み込み
 - ログイン不要のスレッド作成・返信
-- スレッド単位の共有URL、20秒間隔の新着確認
+- スレッド単位の共有URL、Supabase Realtimeによる新着通知（未接続時は20秒間隔の確認）
 - 投稿ごとの通報（ログイン不要）
 - 管理者向け通報一覧・対応状況の更新
 - 自分の投稿本文の編集・削除（ログイン利用者）
@@ -59,7 +59,7 @@ GitHub Pages の `31ch/index.html` からアクセスします。
 - ゲスト投稿RPCはサービスロールからのみ実行可能です。
 - 投稿者ID・スレッド作成者IDはDBトリガーで設定し、ゲスト投稿ではNULLにします。
 - 投稿本文は `textContent` を使って表示し、HTMLとして実行しません。
-- 31chのテーブルはPostgres Changesの公開publicationに登録せず、20秒間隔のポーリングを使います。
+- 31chのテーブルはPostgres Changesの公開publicationに登録せず、Realtime Broadcastで新着通知を送ります。
 - 投稿の編集・削除とスレ主の操作権限は、画面表示だけでなくRLSポリシーとDBトリガーでも制御します。
 
 ## データベース・Edge Function
@@ -71,3 +71,13 @@ GitHub Pages の `31ch/index.html` からアクセスします。
 - `supabase/functions/ch31-guest-post/index.ts`：ゲスト投稿・通報の受付
 
 Supabaseプロジェクト `MHN` を使用します。掲示板の投稿内容は公開されるため、メールアドレス・住所・電話番号などの個人情報を書かないでください。
+
+## Cloudflare Worker
+
+`worker/` は静的配信と将来のWorker API用の独立したCloudflare Workerプロジェクトです。既存の本番 `mhn` Workerを上書きしないよう、Worker名を `mhn-31ch` としています。
+
+現在のリアルタイム通知はSupabase Realtimeのprivate Broadcastを利用します。Supabase側がWebSocket接続を管理するため、Workerへ余分な中継ホップを追加せず、通知だけを低遅延で配信できます。
+
+Broadcastのペイロードは `thread_id` と固定イベント `refresh` のみです。投稿本文・投稿者ID・メールアドレス・通報内容は通知に含めません。実際の投稿データは従来どおりSupabaseのRLSを通じて取得します。
+
+Broadcastを有効化するには `supabase/migrations/20261217100000_ch31_private_broadcast_notifications.sql` をMHNプロジェクトへ適用してください。現在、このマイグレーションはPR内にあり、本番へはまだ適用していません。

@@ -17,6 +17,23 @@
     searchTerm:"",busy:false,timer:null,canManageThread:false,myPostIds:new Set(),enterSends:false
   };
 
+  let realtimeClient = null;
+  function connectThreadRealtime(threadId) {
+    if (!window.Ch31Realtime || !threadId) return;
+    if (!realtimeClient) {
+      realtimeClient = new window.Ch31Realtime(state.supabase, message => {
+        if (message.threadId !== state.threadId) return;
+        if (message.event === "refresh") {
+          if (state.threadId) void refreshNewPosts();
+        }
+      });
+    }
+    void realtimeClient.connect(threadId);
+  }
+  function disconnectThreadRealtime() {
+    if (realtimeClient) realtimeClient.disconnect();
+  }
+
   function notice(message, kind) {
     const box=$("globalNotice"); box.textContent=message;
     box.className="notice"+(kind?" "+kind:"");
@@ -392,7 +409,8 @@
     const result=await state.supabase.from("ch31_threads")
       .select("id, title, created_at, updated_at").eq("id",id).maybeSingle();
     if(result.error||!result.data){notice("指定されたスレッドが見つかりません。","error");return;}
-    state.threadId=id;state.thread=result.data;state.postsLoaded=0;state.totalPosts=0;state.lastPostId=null;state.oldestPostId=null;state.postsCache=[];state.hasOlderPosts=false;
+    state.threadId=id;state.thread=result.data;
+    connectThreadRealtime(id);state.postsLoaded=0;state.totalPosts=0;state.lastPostId=null;state.oldestPostId=null;state.postsCache=[];state.hasOlderPosts=false;
     state.canManageThread=false;state.myPostIds=new Set();
     $("listView").hidden=true;$("detailView").hidden=false;
     $("detailTitle").textContent=state.thread.title;
@@ -409,6 +427,7 @@
     if(pushState){const url=new URL(window.location.href);url.searchParams.set("thread",id);window.history.pushState({thread:id},"",url);}
   }
   function closeThread(pushState) {
+    disconnectThreadRealtime();
     state.threadId=null;state.thread=null;$("detailView").hidden=true;$("listView").hidden=false;
     if(pushState){const url=new URL(window.location.href);url.searchParams.delete("thread");window.history.pushState({},"",url);}
     void loadThreads(true);window.scrollTo({top:0,behavior:"smooth"});
@@ -534,6 +553,8 @@
     if(state.isAdmin)void loadAdminReports();
     state.timer=window.setInterval(()=>{
       if(document.hidden||!state.supabase)return;
+      // Realtime is primary for an open thread; polling remains the fallback if channel auth/connection fails.
+      if(state.threadId && realtimeClient && realtimeClient.isSubscribed()) return;
       if(state.threadId)void refreshNewPosts();else void loadThreads(true);
     },REFRESH_MS);
   }
