@@ -23,14 +23,8 @@
     if (!realtimeClient) {
       realtimeClient = new window.Ch31Realtime(state.supabase, message => {
         if (message.threadId !== state.threadId) return;
-        if (message.event === "thread_deleted") {
-          closeThread(true);
-          notice("このスレッドは削除されました。", "error");
-          return;
-        }
         if (message.event === "refresh") {
           if (state.threadId) void refreshNewPosts();
-          else void loadThreads(true);
         }
       });
     }
