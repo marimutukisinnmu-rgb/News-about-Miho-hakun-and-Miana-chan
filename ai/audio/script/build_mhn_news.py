@@ -577,7 +577,7 @@ def build():
         dialogue_lines.append(f"{speaker_name}: {segment['text']}")
         dialogue_lines.append("")
 
-    script_path.write_text("\\n".join(dialogue_lines).rstrip() + "\\n", encoding="utf-8")
+    script_path.write_text("\n".join(dialogue_lines).rstrip() + "\n", encoding="utf-8")
     (OUTPUT / "daihon-path.txt").write_text(script_path.as_posix(), encoding="utf-8")
 
     summary = [
