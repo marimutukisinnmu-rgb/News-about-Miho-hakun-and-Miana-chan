@@ -12,6 +12,12 @@ using (
   and realtime.topic() like 'ch31:thread:%'
 );
 
+create policy "31ch viewers cannot publish broadcast messages"
+on realtime.messages
+for insert
+to anon, authenticated
+with check (false);
+
 create or replace function public.ch31_broadcast_thread_refresh()
 returns trigger
 language plpgsql
