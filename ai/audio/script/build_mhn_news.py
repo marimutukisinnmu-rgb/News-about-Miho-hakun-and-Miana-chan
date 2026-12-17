@@ -556,6 +556,30 @@ def build():
     (OUTPUT / "mhn-script.json").write_text(
         json.dumps(speech, ensure_ascii=False, indent=2), encoding="utf-8"
     )
+
+    # Persist the generated dialogue as a separate, human-readable text file.
+    # Keep each run immutable: if the exact destination exists, fail instead of overwriting it.
+    script_dir = ROOT / "ai" / "audio" / "daihon"
+    script_dir.mkdir(parents=True, exist_ok=True)
+    script_name = f"#{number} {now.strftime('%Y-%m-%d-%H:%M')}.txt"
+    script_path = script_dir / script_name
+    if script_path.exists():
+        raise FileExistsError(f"台本ファイルが既に存在します。上書きしません: {script_path}")
+
+    dialogue_lines = [
+        f"MHN {number}回目 / {now.strftime('%Y-%m-%d %H:%M JST')}",
+        f"みほはくん: VOICEVOX style ID {SPEAKER_A}",
+        f"みあなちゃん: VOICEVOX style ID {SPEAKER_B}",
+        "",
+    ]
+    for segment in segments:
+        speaker_name = "みほはくん" if segment["speaker_id"] == SPEAKER_A else "みあなちゃん"
+        dialogue_lines.append(f"{speaker_name}: {segment['text']}")
+        dialogue_lines.append("")
+
+    script_path.write_text("\\n".join(dialogue_lines).rstrip() + "\\n", encoding="utf-8")
+    (OUTPUT / "daihon-path.txt").write_text(script_path.as_posix(), encoding="utf-8")
+
     summary = [
         f"# MHN {number}回目の自動生成",
         "",
@@ -565,6 +589,7 @@ def build():
         f"- 今日の開店予定：{openings['count'] if openings is not None else '取得失敗'}件",
         f"- 音声話者：A={SPEAKER_A} / B={SPEAKER_B}",
         f"- ログ：{log_path.as_posix()}",
+        f"- 台本：{script_path.as_posix()}",
         "",
         "WAV生成に成功すると mhn-news.wav が同じ成果物に含まれます。",
     ]
