@@ -10,7 +10,7 @@ GitHub Pages の `31ch/index.html` からアクセスします。
 
 - スレッド一覧（更新日時順）、タイトル検索、ページ追加読み込み
 - ログイン不要のスレッド作成・返信
-- スレッド単位の共有URL、20秒間隔の新着確認
+- スレッド単位の共有URL、20秒間隔の新着確認（Realtime未接続時のフォールバック）
 - 投稿ごとの通報（ログイン不要）
 - 管理者向け通報一覧・対応状況の更新
 - 自分の投稿本文の編集・削除（ログイン利用者）
@@ -59,7 +59,7 @@ GitHub Pages の `31ch/index.html` からアクセスします。
 - ゲスト投稿RPCはサービスロールからのみ実行可能です。
 - 投稿者ID・スレッド作成者IDはDBトリガーで設定し、ゲスト投稿ではNULLにします。
 - 投稿本文は `textContent` を使って表示し、HTMLとして実行しません。
-- 31chのテーブルはPostgres Changesの公開publicationに登録せず、20秒間隔のポーリングを使います。
+- 31chのテーブルはPostgres Changesの公開publicationに登録せず、Realtime Broadcastで新着通知を送ります。
 - 投稿の編集・削除とスレ主の操作権限は、画面表示だけでなくRLSポリシーとDBトリガーでも制御します。
 
 ## データベース・Edge Function
@@ -72,33 +72,12 @@ GitHub Pages の `31ch/index.html` からアクセスします。
 
 Supabaseプロジェクト `MHN` を使用します。掲示板の投稿内容は公開されるため、メールアドレス・住所・電話番号などの個人情報を書かないでください。
 
+## Cloudflare Worker
 
-## Cloudflare Worker / WebSocket
+`worker/` は静的配信と将来のWorker API用の独立したCloudflare Workerプロジェクトです。既存の本番 `mhn` Workerを上書きしないよう、Worker名を `mhn-31ch` としています。
 
-The `worker/` directory contains an isolated Cloudflare Worker package named `mhn-31ch`.
-It serves the repository root as static assets and adds a read-only WebSocket event
-channel at `/ws/<thread UUID>`. Events contain only a thread UUID and a fixed event
-type; clients then use the existing Supabase RLS-protected reads to refresh posts.
+現在のリアルタイム通知はSupabase Realtimeのprivate Broadcastを利用します。Supabase側がWebSocket接続を管理するため、Workerへ余分な中継ホップを追加せず、通知だけを低遅延で配信できます。
 
-The deployed `mhn` Worker is intentionally not replaced by this change. Deploy
-`worker/wrangler.jsonc` as a separate Worker first, then configure the 31ch page
-to use its public hostname if the deployment uses a separate origin. The current
-client helper uses the same origin by default; use the same-origin custom domain
-or set the helper's `basePath` / host configuration for a separate Worker.
+Broadcastのペイロードは `thread_id` と固定イベント `refresh` のみです。投稿本文・投稿者ID・メールアドレス・通報内容は通知に含めません。実際の投稿データは従来どおりSupabaseのRLSを通じて取得します。
 
-Supabase remains the authority for sign-in, RLS, guest posting, reports, moderation,
-edits and deletes. The notification ingress is server-to-server and must use a
-Worker secret; never put that secret in browser code.
-
-
-## Supabase Realtime notifications
-
-Live updates use Supabase Realtime private Broadcast channels named
-`ch31:thread:<thread UUID>`. Broadcast payloads contain only `thread_id`
-and the fixed `refresh` event; post bodies, author IDs, emails, and report
-details are never broadcast. Clients fetch actual post data through existing
-Supabase RLS-protected queries.
-
-The SQL migration for this optional notification layer is
-`supabase/migrations/20261217100000_ch31_private_broadcast_notifications.sql`.
-Apply it to the MHN Supabase project before enabling the Broadcast client.
+Broadcastを有効化するには `supabase/migrations/20261217100000_ch31_private_broadcast_notifications.sql` をMHNプロジェクトへ適用してください。現在、このマイグレーションはPR内にあり、本番へはまだ適用していません。
