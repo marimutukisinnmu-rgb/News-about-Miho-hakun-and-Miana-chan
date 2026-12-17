@@ -1,0 +1,55 @@
+みほはくん&みあなちゃん『1653回目の4時のニュースをお伝えするよ～！』
+
+# 12月18日のニュースタイム（04:07 JST）
+
+## 📰 最新ニュース
+
+- **総合：** [米商務長官が公聴会に エヌビディア先端半導体う回輸出疑惑で](https://news.web.nhk/newsweb/na/nd-20261217de93386) （2026-12-18 02:45 JST配信）
+- **社会：** [“私的訓練”死亡事件 傷害容疑で5人逮捕 スタンガンも使用か](https://news.web.nhk/newsweb/na/nd-20261217de92764) （2026-12-17 23:59 JST配信）
+- **経済：** [円相場 小幅に値下がり“積極的な取引 控えられた”](https://news.web.nhk/newsweb/na/nd-20261217de93274) （2026-12-18 00:46 JST配信）
+- **国際：** [中国 米中貿易摩擦「休戦」延長の方針示す](https://news.web.nhk/newsweb/na/nd-20261217de93377) （2026-12-17 23:53 JST配信）
+- **社会：** [JR山手線 運転再開](https://news.web.nhk/newsweb/na/nd-20261217de93390) （2026-12-17 23:48 JST配信）
+- **総合：** [規制改革意見書案 “AI活用と弁理士業務の線引き検討を”](https://news.web.nhk/newsweb/na/nd-20261217de93381) （2026-12-17 23:45 JST配信）
+
+見出しはNHKニュースRSSの掲載内容に基づくよ。詳細や続報はリンク先の記事で確認してね。
+
+## ☁️ 明日の天気（気象庁）
+
+12月19日の地域別予報。発表時刻は取得した地域ごとに異なる場合があるよ。
+- **北海道・石狩地方：** くもり 一時 雪 で ふぶく
+- **東京・東京地方：** くもり
+- **大阪・大阪府：** くもり 後 一時 雨
+- **福岡・福岡地方：** くもり 後 雨
+- **沖縄・本島中南部：** くもり 時々 雨
+
+## 🏬 きょうの新規開店予定
+
+全国の開店予定データ（最終更新：2026-12-18T03:11:21+09:00）では、12月18日開店として**82件**が掲載されていたよ。
+- Timberland（ジャズドリーム長島） — 三重県 桑名市（スポーツ＆アウトドア）
+- Celule（鳥栖プレミアム・アウトレット） — 佐賀県 鳥栖市（化粧品・美容雑貨（常設店舗））
+- chocoZAP 鳥栖本通町店 — 佐賀県 鳥栖市（フィットネスジム）
+- 丸亀製麺ニッケパークタウン加古川 — 兵庫県 加古川市（うどん・飲食店）
+- Moff animal cafe ラソラ川西店 — 兵庫県 川西市（アニマルカフェ）
+- 保険見直し本舗 神戸キャンパススクエア店 — 兵庫県 神戸市西区（保険相談・保険ショップ）
+掲載データは予定を含むため、営業開始や営業時間は各店舗の公式案内で確認してね。
+
+## 🔎 きょうの確認先
+
+- [NHKニュース（総合）：米商務長官が公聴会に エヌビディア先端半導体う回輸出疑惑で](https://news.web.nhk/newsweb/na/nd-20261217de93386)
+- [NHKニュース（社会）：“私的訓練”死亡事件 傷害容疑で5人逮捕 スタンガンも使用か](https://news.web.nhk/newsweb/na/nd-20261217de92764)
+- [NHKニュース（経済）：円相場 小幅に値下がり“積極的な取引 控えられた”](https://news.web.nhk/newsweb/na/nd-20261217de93274)
+- [NHKニュース（国際）：中国 米中貿易摩擦「休戦」延長の方針示す](https://news.web.nhk/newsweb/na/nd-20261217de93377)
+- [NHKニュース（社会）：JR山手線 運転再開](https://news.web.nhk/newsweb/na/nd-20261217de93390)
+- [NHKニュース（総合）：規制改革意見書案 “AI活用と弁理士業務の線引き検討を”](https://news.web.nhk/newsweb/na/nd-20261217de93381)
+- [NHKニュース 総合RSS](https://www.nhk.or.jp/rss/news/cat0.xml)
+- [気象庁・天気予報](https://www.jma.go.jp/bosai/forecast/)
+- [気象庁：北海道の予報データ](https://www.jma.go.jp/bosai/forecast/data/forecast/016000.json)
+- [気象庁：東京の予報データ](https://www.jma.go.jp/bosai/forecast/data/forecast/130000.json)
+- [気象庁：大阪の予報データ](https://www.jma.go.jp/bosai/forecast/data/forecast/270000.json)
+- [気象庁：福岡の予報データ](https://www.jma.go.jp/bosai/forecast/data/forecast/400000.json)
+- [気象庁：沖縄の予報データ](https://www.jma.go.jp/bosai/forecast/data/forecast/471000.json)
+- [全国の開店予定情報（最終更新：2026-12-18T03:11:21+09:00）](https://github.com/marimutukisinnmu-rgb/japan-store-openings-json/blob/main/json/latest.json)
+
+**みほはくん：** 以上、12月18日 4時のニュースでした！
+
+**みあなちゃん：** 出典の更新時刻も確認しながら、今日も安全に過ごしてね。
