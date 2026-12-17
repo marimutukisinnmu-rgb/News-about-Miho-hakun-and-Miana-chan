@@ -11,7 +11,10 @@
       this.onEvent = typeof onEvent === "function" ? onEvent : () => {};
       this.channel = null;
       this.threadId = null;
+      this.subscribed = false;
     }
+
+    isSubscribed() { return this.subscribed; }
 
     async connect(threadId) {
       if (!UUID_RE.test(String(threadId))) return;
@@ -22,6 +25,7 @@
         config: { private: true }
       });
       this.channel = channel;
+      this.subscribed = false;
 
       channel
         .on("broadcast", { event: "refresh" }, payload => {
@@ -34,6 +38,7 @@
           });
         })
         .subscribe((status, error) => {
+          this.subscribed = status === "SUBSCRIBED";
           if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
             console.warn("31ch realtime channel unavailable", status, error || "");
           }
@@ -44,6 +49,7 @@
       const channel = this.channel;
       this.channel = null;
       this.threadId = null;
+      this.subscribed = false;
       if (channel) {
         void this.supabase.removeChannel(channel);
       }
