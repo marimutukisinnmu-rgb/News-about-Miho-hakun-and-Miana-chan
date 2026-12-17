@@ -89,3 +89,16 @@ or set the helper's `basePath` / host configuration for a separate Worker.
 Supabase remains the authority for sign-in, RLS, guest posting, reports, moderation,
 edits and deletes. The notification ingress is server-to-server and must use a
 Worker secret; never put that secret in browser code.
+
+
+## Supabase Realtime notifications
+
+Live updates use Supabase Realtime private Broadcast channels named
+`ch31:thread:<thread UUID>`. Broadcast payloads contain only `thread_id`
+and the fixed `refresh` event; post bodies, author IDs, emails, and report
+details are never broadcast. Clients fetch actual post data through existing
+Supabase RLS-protected queries.
+
+The SQL migration for this optional notification layer is
+`supabase/migrations/20261217100000_ch31_private_broadcast_notifications.sql`.
+Apply it to the MHN Supabase project before enabling the Broadcast client.
