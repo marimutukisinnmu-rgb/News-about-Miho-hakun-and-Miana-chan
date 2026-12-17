@@ -553,6 +553,8 @@
     if(state.isAdmin)void loadAdminReports();
     state.timer=window.setInterval(()=>{
       if(document.hidden||!state.supabase)return;
+      // Realtime is primary for an open thread; polling remains the fallback if channel auth/connection fails.
+      if(state.threadId && realtimeClient && realtimeClient.isSubscribed()) return;
       if(state.threadId)void refreshNewPosts();else void loadThreads(true);
     },REFRESH_MS);
   }
