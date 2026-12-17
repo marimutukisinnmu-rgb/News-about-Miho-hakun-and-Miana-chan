@@ -1,21 +1,34 @@
 # 31ch Cloudflare Worker
 
-This is an isolated Worker package for the 31ch board. It serves the repository as static assets and adds:
-- `/ws/<thread UUID>`: thread-scoped WebSocket events through a Durable Object using the Hibernation API.
-- `/api/threads/notify`: authenticated server-to-server notification ingress.
-- `/healthz`: health check.
+This is an isolated Worker package named `mhn-31ch`. It serves the repository
+root as static assets and includes a health endpoint. It does not replace the
+existing production `mhn` Worker.
+
+The current board's realtime notifications use Supabase Realtime private
+Broadcast channels directly. This avoids an extra Worker WebSocket proxy hop.
+The Durable Object/WebSocket code in this package is a separate scaffold for
+future Worker-native realtime features; it is not used by the current board
+client and must not be considered the production notification path yet.
 
 ## Security model
 
-- The browser WebSocket is read-only. Clients can only send `ping`; they cannot publish events or change Supabase data.
-- Notification events contain only a thread UUID and a fixed event type. Do not broadcast post bodies, author IDs, emails, IPs, or report details.
-- Set `NOTIFY_SECRET` as a Worker secret before exposing notification ingress. Keep it server-side only.
-- Do not call this endpoint from browser JavaScript.
-- Supabase remains authoritative for authentication, RLS, guest posting, reporting, edits, and deletes.
+- Supabase remains authoritative for sign-in, RLS, guest posting, reports,
+  moderation, edits and deletes.
+- Broadcast payloads contain only a thread UUID and the fixed `refresh` event.
+- Clients fetch post rows through the existing Supabase RLS-protected queries.
+- Do not put service-role keys, Supabase secret keys, or Worker notify secrets
+  in browser code.
 
 ## Deploy
 
-From this directory, use the pinned/local Wrangler version after validating the config:
-`npx wrangler types`, then `npx wrangler deploy --dry-run`.
+Use the pinned/local Wrangler version after validating the config:
 
-This package deliberately has a separate name (`mhn-31ch`) and does not overwrite the existing `mhn` Worker. The asset directory is the repository root, preserving relative links from `31ch/index.html` to `../auth.html`, `../index.html`, and related files.
+```sh
+npm install
+npx wrangler types
+npx tsc --noEmit
+npx wrangler deploy --dry-run
+```
+
+Deploy this package as a separate Worker only after reviewing its bindings
+and static asset path. The production `mhn` Worker is deliberately untouched.
