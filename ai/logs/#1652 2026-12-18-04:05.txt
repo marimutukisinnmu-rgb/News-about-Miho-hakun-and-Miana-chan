@@ -53,6 +53,7 @@
 - [日本銀行・金融政策決定会合の日程](https://www.boj.or.jp/about/calendar/index.htm)
 - [日本銀行・2026年12月17日の外国為替市況](https://www.boj.or.jp/statistics/market/forex/fxdaily/fxlist/fx261217.pdf)
 - [日経平均・2026年12月17日の日次サマリー](https://indexes.nikkei.co.jp/nkave/archives/summary?dt=20261217&idx=nk225)
+- [Famitsu・TNX創立20周年のサブスク配信（2026年12月16日）](https://www.famitsu.com/article/202612/97493)
 - [Al Jazeera・円相場の動向（2026年12月16日）](https://www.aljazeera.com/economy/2026/12/16/japans-yen-continues-slide-nearing-low-that-triggered-intervention)
 - [気象庁・警報と注意報](https://www.jma.go.jp/bosai/warning/)
 - [東京都の警報・注意報（2026年12月18日2時7分発表）](https://98tenki.sub.jp/_jma/yss2/yss2_tkeiho.cgi?kansyo=JPTK&url=VPWW53_JPTK_20261218020722.xml&view=2)
