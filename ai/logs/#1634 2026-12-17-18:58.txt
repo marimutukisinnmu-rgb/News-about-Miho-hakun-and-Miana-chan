@@ -1,0 +1,51 @@
+みほはくん&みあなちゃん『1634回目の18時のニュースをお伝えするよ～！』
+
+みほはくん：こんばんは！きょうも大事なニュースを、確認できた情報にしぼってお届けするよ。
+みあなちゃん：夜になってきたね。まずは国内の大きな動きから見ていこう！
+
+## 国内のニュース
+
+みほはくん：政府の安全保障関連3文書の改定案について、自民党と日本維新の会の実務者が12月17日に大筋で了承したよ。非核三原則は「堅持」と記す一方、「持ち込ませず」の例外を明記することは見送る方向。政府は18日の閣議決定を目指していると報じられているんだ。
+みあなちゃん：防衛政策の大きな見直しだね。決定後の正式な文書と、国会での議論も確認していきたいね。
+（出典：[TBS NEWS DIG・12月17日 11:51](https://newsdig.tbs.co.jp/articles/withbloomberg/3163405?display=1)、[共同通信配信](https://news.livedoor.com/article/detail/33080826/)）
+
+みあなちゃん：長野県松本市での「私的な訓練」をめぐる自衛官死亡事件では、長野県警が12月17日、陸上自衛隊OBと現役隊員4人の計5人を傷害の疑いで逮捕したと発表したよ。
+みほはくん：警察は死亡に至った経緯も調べている段階で、逮捕容疑と死亡との因果関係などは、今後の捜査で明らかにされる部分があるよ。確認前に決めつけず、続報を見守ろう。
+（出典：[TBS NEWS DIG・12月17日](https://newsdig.tbs.co.jp/articles/-/3163074?page=2)、[長野放送](https://www.nbs-tv.co.jp/news/articles/?cid=31301)）
+
+## 経済・マーケット
+
+みほはくん：日経平均株価の12月17日の終値について、確認した市場データ提供元の表示に差があったよ。StockWeatherの時系列では59,525円08銭、別のInvesting.comの表示では59,446円となっていたんだ。
+みあなちゃん：数字が一致しないから、ここでは一つを確定値として扱わないよ。取引所の確定情報で照合する必要があるね。
+（出典：[StockWeather](https://finance.stockweather.co.jp/contents/marketdetail.aspx?cntcode=JP&contents=2&exctype=02&pnum=3M&ptype=W&skubun=0&stkcode=54)、[Investing.com](https://jp.investing.com/indices/japan-ni225-historical-data)）
+
+みあなちゃん：為替は、東京市場の12時時点でドル円が1ドル＝162円11銭前後と報じられているよ。
+みほはくん：こちらも時点つきの相場情報として見てね。銀行の外貨預金用レートとは種類が違うから、混同しないようにしよう。
+（出典：[ザイFX・12月17日 12:06](https://zai.diamond.jp/articles/-/500941)）
+
+## 全国の天気・防災
+
+みほはくん：気象庁の全国警報・注意報ページは、今回確認できた表示が12月16日10時36分更新だったよ。17日18時時点の最新発令状況としては古いので、地域ごとの警報・注意報は最新ページで確認してね。
+みあなちゃん：北海道や東北では、冬型の気圧配置による風雪・大雪への備えも大切。外出前には交通情報と気象情報を確認しよう。
+（確認先：[気象庁・警報注意報](https://www.jma.go.jp/bosai/warning/)、[気象庁・早期注意情報](https://www.jma.go.jp/bosai/probability/)）
+
+## きょうの開店情報
+
+みあなちゃん：全国の開店予定データは18時13分54秒更新で、12月17日分は44レコードだったよ。
+みほはくん：大阪府では、豊中市の「chocoZAP 加古川別府店」ではなく、豊中市の「chocoZAP 豊中清風荘店」と、東大阪市の「コメダ珈琲店 若江岩田店」が掲載されているよ。兵庫県加古川市の「chocoZAP 加古川別府店」も登録されているね。
+みあなちゃん：登録数はレコード数だから、重複や表記違いを含む実店舗数とは区別しておこう。
+（出典：[全国の開店予定一覧](https://github.com/marimutukisinnmu-rgb/japan-store-openings-json/blob/main/json/latest.json)）
+
+みほはくん：それでは、今夜も新しい発表があれば、公式情報を確かめていこうね！
+みあなちゃん：以上、18時のニュースでした！
+
+↓i↓
+## きょうの確認先
+
+- [TBS NEWS DIG：安全保障関連3文書の改定案](https://newsdig.tbs.co.jp/articles/withbloomberg/3163405?display=1)（12月17日 11:51）
+- [TBS NEWS DIG：長野県の事件](https://newsdig.tbs.co.jp/articles/-/3163074?page=2)（12月17日）
+- [StockWeather：日経平均の時系列](https://finance.stockweather.co.jp/contents/marketdetail.aspx?cntcode=JP&contents=2&exctype=02&pnum=3M&ptype=W&skubun=0&stkcode=54)
+- [ザイFX：東京外為市場](https://zai.diamond.jp/articles/-/500941)（12月17日 12:06）
+- [気象庁：警報・注意報](https://www.jma.go.jp/bosai/warning/)
+- [全国の開店予定一覧](https://github.com/marimutukisinnmu-rgb/japan-store-openings-json/blob/main/json/latest.json)（12月17日 18:13:54更新）
+↑i↑
