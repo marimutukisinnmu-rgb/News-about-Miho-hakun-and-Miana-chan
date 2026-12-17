@@ -1,5 +1,8 @@
 -- 31ch low-payload private Broadcast notifications.
 -- No raw table payloads are published. Clients still fetch row data through existing RLS.
+drop policy if exists "31ch public viewers can receive thread refresh broadcasts"
+on realtime.messages;
+
 create policy "31ch public viewers can receive thread refresh broadcasts"
 on realtime.messages
 for select
@@ -19,9 +22,17 @@ declare
   v_thread_id uuid;
 begin
   if tg_table_name = 'ch31_threads' then
-    v_thread_id := coalesce(new.id, old.id);
+    if tg_op = 'DELETE' then
+      v_thread_id := old.id;
+    else
+      v_thread_id := new.id;
+    end if;
   else
-    v_thread_id := coalesce(new.thread_id, old.thread_id);
+    if tg_op = 'DELETE' then
+      v_thread_id := old.thread_id;
+    else
+      v_thread_id := new.thread_id;
+    end if;
   end if;
 
   perform realtime.send(
