@@ -1,67 +1,52 @@
-/* Optional WebSocket event client for 31ch.
- * Events are signals only. Supabase remains the source of truth.
+/* 31ch live refresh notifications using Supabase private Broadcast.
+ * Broadcast payloads are signals only; row data is always fetched through RLS.
  */
 (() => {
   "use strict";
-
   const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
   class Ch31Realtime {
-    constructor(onEvent, options = {}) {
+    constructor(supabase, onEvent) {
+      this.supabase = supabase;
       this.onEvent = typeof onEvent === "function" ? onEvent : () => {};
-      this.basePath = options.basePath || "/ws/";
-      this.socket = null;
+      this.channel = null;
       this.threadId = null;
-      this.retry = 0;
-      this.timer = null;
-      this.closedByUser = false;
     }
 
-    connect(threadId) {
+    async connect(threadId) {
       if (!UUID_RE.test(String(threadId))) return;
       this.disconnect();
-      this.closedByUser = false;
       this.threadId = threadId;
-      this.open();
-    }
 
-    open() {
-      if (!this.threadId || this.closedByUser) return;
-      const scheme = location.protocol === "https:" ? "wss:" : "ws:";
-      const socket = new WebSocket(`${scheme}//${location.host}${this.basePath}${this.threadId}`);
-      this.socket = socket;
+      const channel = this.supabase.channel(`ch31:thread:${threadId}`, {
+        config: { private: true }
+      });
+      this.channel = channel;
 
-      socket.addEventListener("open", () => {
-        this.retry = 0;
-        socket.send(JSON.stringify({ type: "ping" }));
-      });
-      socket.addEventListener("message", event => {
-        if (typeof event.data !== "string" || event.data.length > 2048) return;
-        let message;
-        try { message = JSON.parse(event.data); } catch { return; }
-        if (!message || typeof message !== "object") return;
-        if (message.type === "event" &&
-            message.threadId === this.threadId &&
-            ["refresh", "thread_deleted"].includes(message.event)) {
-          this.onEvent(message);
-        }
-      });
-      socket.addEventListener("close", () => {
-        if (this.closedByUser || this.socket !== socket) return;
-        const delay = Math.min(30000, 1000 * (2 ** this.retry++));
-        this.timer = setTimeout(() => this.open(), delay);
-      });
+      channel
+        .on("broadcast", { event: "refresh" }, payload => {
+          const data = payload && payload.payload ? payload.payload : payload;
+          if (!data || String(data.thread_id || "") !== this.threadId) return;
+          this.onEvent({
+            type: "event",
+            event: "refresh",
+            threadId: this.threadId
+          });
+        })
+        .subscribe((status, error) => {
+          if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+            console.warn("31ch realtime channel unavailable", status, error || "");
+          }
+        });
     }
 
     disconnect() {
-      if (this.timer) clearTimeout(this.timer);
-      this.timer = null;
-      if (this.socket) {
-        const old = this.socket;
-        this.socket = null;
-        old.close(1000, "navigation");
+      const channel = this.channel;
+      this.channel = null;
+      this.threadId = null;
+      if (channel) {
+        void this.supabase.removeChannel(channel);
       }
-      this.closedByUser = true;
     }
   }
 
