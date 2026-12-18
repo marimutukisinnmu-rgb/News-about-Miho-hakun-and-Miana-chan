@@ -57,5 +57,5 @@
 - 日本銀行：[12月18日の外国為替市況](https://www.boj.or.jp/statistics/market/forex/fxdaily/fxlist/fx261218.pdf)
 - 日経平均プロフィル：[2026年12月18日の日次サマリー](https://indexes.nikkei.co.jp/nkave/archives/summary?dt=20261218&idx=nk225)
 - 気象庁防災情報XMLの更新情報：[気象リスクウォッチ](https://agora.ex.nii.ac.jp/cps/weather/report/index.html.ja)
-- 全国開店予定情報：[最新の開店予定一覧](https://github.com/marimutukisinnmu-rgb/japan-store-openings-json/blob/main/json/latest.json)
+- JC-NET：[全国の新規開業情報（しまじろうストアなど）](https://n-seikei.jp/2026/12/regional-openings-20261216.html)
 ↑i↑
