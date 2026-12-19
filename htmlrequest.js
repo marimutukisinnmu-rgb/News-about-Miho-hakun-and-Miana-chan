@@ -47,6 +47,55 @@
 
   initAuth();
 
+  // Keep an editable draft only in this browser. Never persist the honeypot
+  // field, access tokens, or authentication/session data.
+  const draftKey = "mhn-htmlrequest-draft-v1";
+  const draftFields = ["requestNickname", "requestTitle", "requestDescription", "requestFeatures", "requestOther"];
+  let restoringDraft = false;
+
+  function saveDraft() {
+    if (restoringDraft) return;
+    const draft = {};
+    for (const id of draftFields) {
+      const field = document.getElementById(id);
+      if (field) draft[id] = field.value;
+    }
+    try {
+      localStorage.setItem(draftKey, JSON.stringify(draft));
+      if (status) status.textContent = "入力内容をこのブラウザに自動保存しました。";
+    } catch (_) {
+      if (status) status.textContent = "ブラウザ内に保存できませんでした。入力内容はこのページを閉じると失われる場合があります。";
+    }
+  }
+
+  function restoreDraft() {
+    try {
+      const raw = localStorage.getItem(draftKey);
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      if (!draft || typeof draft !== "object" || Array.isArray(draft)) return;
+      restoringDraft = true;
+      for (const id of draftFields) {
+        const field = document.getElementById(id);
+        if (field && typeof draft[id] === "string") field.value = draft[id];
+      }
+      restoringDraft = false;
+      if (status) status.textContent = "前回の入力内容をこのブラウザから復元しました。";
+    } catch (_) {
+      restoringDraft = false;
+      if (status) status.textContent = "保存済みの下書きを読み込めませんでした。";
+    }
+  }
+
+  for (const id of draftFields) {
+    const field = document.getElementById(id);
+    if (field) {
+      field.addEventListener("input", saveDraft);
+      field.addEventListener("change", saveDraft);
+    }
+  }
+  restoreDraft();
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (button.disabled) return;
@@ -121,6 +170,7 @@
         return;
       }
       form.reset();
+      try { localStorage.removeItem(draftKey); } catch (_) {}
       status.textContent = "依頼を受け付けました。運営が内容を確認します。公開が決まるまでは、依頼内容や成果物は公開されません。";
       window.dispatchEvent(new Event("mhn:html-request-submitted"));
     } catch (_) {
