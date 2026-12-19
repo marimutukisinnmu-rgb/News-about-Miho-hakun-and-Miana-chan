@@ -36,6 +36,6 @@
 - [国内ニュースの午後版](https://www.eitaro.org/headline.html)（12月19日15:00更新）
 - [日経平均プロフィル：ヒストリカルデータ](https://indexes.nikkei.co.jp/nkave/archives/data?list=history)（12月18日終値）
 - [日本銀行：外国為替市況](https://www.boj.or.jp/statistics/market/forex/fxdaily/fxlist/fx261218.pdf)（12月18日）
-- [Yahoo!ファイナンス：ドル／円の時系列](https://finance.yahoo.co.jp/quote/USDJPY%3D=X/history)（12月18日終値）
+- [Yahoo!ファイナンス：ドル／円の時系列](https://finance.yahoo.co.jp/quote/USDJPY%3DX/history)（12月18日終値）
 - [全国の開店予定情報](https://github.com/marimutukisinnmu-rgb/japan-store-openings-json/blob/main/json/latest.json)（12月19日15:15:45更新）
 ↑i↑
