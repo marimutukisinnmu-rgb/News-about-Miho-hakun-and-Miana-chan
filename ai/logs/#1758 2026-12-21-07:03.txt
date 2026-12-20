@@ -27,7 +27,6 @@
 - [気象庁・京都府南部の天気予報](https://www.data.jma.go.jp/multi/yoho/yoho_detail.html?code=260010&lang=jp)
 - [ウェザーニュース・12月21日の天気予報（2026年12月20日16:30）](https://weathernews.jp/news/202612/200191/)
 - [FNN・大阪府の12月21日予報（2026年12月20日19:30）](https://www.fnn.jp/articles/-/1175177)
-- [全国の開店予定情報](https://github.com/marimutukisinnmu-rgb/japan-store-openings-json/blob/main/json/latest.json)（更新：2026年12月21日03:11）
 ↑i↑
 
 みほはくん：雪や雨の地域では、足元と移動の情報をこまめに確認してね。
