@@ -33,7 +33,7 @@
 
 - [気象庁：北海道・三陸沖後発地震注意情報](https://www.data.jma.go.jp/eew/data/nceq/index.html)（2026年12月19日発表）
 - [気象庁：北海道東方沖の地震について](https://www.jma.go.jp/jma/press/2612/19a/202612190000.html)（2026年12月19日発表）
-- [気象庁：関東甲信地方の大雪について](https://www.jma.go.jp/jma/press/2612/18a/20261218_1.html)（2026年12月18日発表）
+- [気象庁：関東甲信地方の大雪について](https://www.jma.go.jp/jma/press/2612/18a/20261218_1.pdf)（2026年12月18日発表）
 - [気象庁：大阪府の気象警報・注意報](https://www.data.jma.go.jp/multi/warn/warn_detail.html?code=270000&lang=jp)（表示情報を確認）
 - [TBS NEWS DIG：アメリカ商務省が日本企業3社を輸出規制対象に追加](https://newsdig.tbs.co.jp/articles/-/3169862)（2026年12月20日 00:57公開）
 ↑i↑
