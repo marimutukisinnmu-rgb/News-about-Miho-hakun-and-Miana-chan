@@ -41,7 +41,7 @@
 
 - [気象庁・警報と注意報](https://www.jma.go.jp/bosai/warning/)
 - [ウェザーニュース・12月22日の天気予報](https://weathernews.jp/news/202612/210241/)
-- [毎日新聞・12月21日夜のニュース](https://sp.mainichi.jp/weather/earthquake/news/details.html?eq=earthquake_info_20261221155743)
+- [毎日新聞・12月21日夜のニュース](https://www.sugotoku.docomo.ne.jp/cs/cpsite.html?url=https%3A%2F%2Fssl.mainichi.jp%2Fdocomo_sugotoku%2Fcontents.php%3Fget%3Dhttp%3A%2F%2Fsp.mainichi.jp%2Fp%2Fds%2Fm%2F%3Fg%3D01)
 - [日本銀行・外国為替市況（日次）](https://www.boj.or.jp/statistics/market/forex/fxdaily/)
 - [ローソン・新店舗情報](https://www.lawson.co.jp/newstore/smt/index.html)
 ↑i↑
