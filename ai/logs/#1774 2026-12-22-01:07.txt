@@ -32,5 +32,4 @@
 - [大阪府の天気予報（大阪管区気象台の発表を掲載）](https://www.fnn.jp/articles/-/1175680)
 - [内閣府・月例経済報告（2026年12月）](https://www5.cao.go.jp/keizai3/getsurei-e/2026dec.html)
 - [Japan Times・新しい防衛文書の解説（2026年12月21日）](https://www.japantimes.co.jp/news/2026/12/21/japan/politics/defense-documents-five-takeaways/)
-- [全国の開店予定情報](https://github.com/marimutukisinnmu-rgb/japan-store-openings-json)
 ↑i↑
