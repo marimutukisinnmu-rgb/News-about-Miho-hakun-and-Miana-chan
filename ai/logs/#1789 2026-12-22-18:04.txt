@@ -39,7 +39,6 @@
 ↓i↓
 ## きょうの確認先
 
-- [気象庁・北海道東方沖の地震に関するポータル](https://www.jma.go.jp/jma/menu/20261218_hokkaido_touhouoki_jishin.html)（防災情報の確認先）
 - [News On Japan・12月22日の東京株式市場](https://newsonjapan.com/article/151820.php)（12月22日）
 - [Nippon.com・内廷費と皇族費の見直し](https://www.nippon.com/ja/articles/-/59318)（12月21日公開）
 - [ウェザーニュース・12月22日の天気](https://weathernews.jp/news/202612/220031/)（12月22日 05:37）
