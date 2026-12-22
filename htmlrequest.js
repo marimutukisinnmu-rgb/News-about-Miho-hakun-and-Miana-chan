@@ -3,6 +3,54 @@
   const form = document.getElementById("htmlRequestForm");
   if (!form) return;
   const status = document.getElementById("requestStatus");
+  const draftStorageKey = "mhn-html-request-draft-v1";
+  const draftFieldIds = ["requestNickname", "requestTitle", "requestDescription", "requestFeatures", "requestOther"];
+
+  function saveDraft() {
+    try {
+      const draft = {};
+      for (const id of draftFieldIds) {
+        const field = document.getElementById(id);
+        if (field) draft[id] = field.value;
+      }
+      localStorage.setItem(draftStorageKey, JSON.stringify(draft));
+      if (status && form.dataset.submitted !== "true") {
+        status.textContent = "入力内容をこのブラウザに自動保存しました。";
+      }
+    } catch (_) {
+      if (status) status.textContent = "下書きを保存できませんでした。ブラウザの保存設定を確認してください。";
+    }
+  }
+
+  function restoreDraft() {
+    try {
+      const raw = localStorage.getItem(draftStorageKey);
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      if (!draft || typeof draft !== "object" || Array.isArray(draft)) return;
+      for (const id of draftFieldIds) {
+        const field = document.getElementById(id);
+        if (field && typeof draft[id] === "string") {
+          field.value = draft[id].slice(0, field.maxLength > 0 ? field.maxLength : 2000);
+        }
+      }
+      if (status) status.textContent = "保存していた下書きを復元しました。";
+    } catch (_) {
+      if (status) status.textContent = "保存済みの下書きを読み込めませんでした。";
+    }
+  }
+
+  function clearDraft() {
+    try {
+      localStorage.removeItem(draftStorageKey);
+    } catch (_) {
+      // Submission succeeded; a stale local draft is harmless and can be cleared manually.
+    }
+  }
+
+  restoreDraft();
+  form.addEventListener("input", saveDraft);
+  form.addEventListener("change", saveDraft);
   const button = document.getElementById("requestSubmit");
   const endpoint = "https://ewiurxmmomtcjfvjfpus.supabase.co/functions/v1/mhn-comment-submit";
   const publishableKey = "sb_publishable_nvWYS-dOfApdIClbRV0A1Q_9UgaPM90";
@@ -121,6 +169,8 @@
         return;
       }
       form.reset();
+      clearDraft();
+      form.dataset.submitted = "true";
       status.textContent = "依頼を受け付けました。運営が内容を確認します。公開が決まるまでは、依頼内容や成果物は公開されません。";
       window.dispatchEvent(new Event("mhn:html-request-submitted"));
     } catch (_) {
