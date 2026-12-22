@@ -8,10 +8,78 @@
   const publishableKey = "sb_publishable_nvWYS-dOfApdIClbRV0A1Q_9UgaPM90";
   const loginRequired = document.getElementById("loginRequired");
   const loginAccount = document.getElementById("loginAccount");
+  const draftFields = ["requestNickname", "requestTitle", "requestDescription", "requestFeatures", "requestOther"];
+  const draftPrefix = "mhn-html-request-draft-v1:";
   let supabaseClient = null;
+  let activeUserId = null;
+  let restoringDraft = false;
+
+  function draftKey(userId) {
+    return draftPrefix + userId;
+  }
+
+  function saveDraft() {
+    if (!activeUserId || restoringDraft) return;
+    const draft = {};
+    for (const id of draftFields) {
+      const field = document.getElementById(id);
+      if (field) draft[id] = field.value;
+    }
+    try {
+      localStorage.setItem(draftKey(activeUserId), JSON.stringify(draft));
+      if (status) status.textContent = "入力内容をこのブラウザに自動保存しました。";
+    } catch (_) {
+      if (status) status.textContent = "下書きを保存できませんでした。ブラウザの保存設定を確認してください。";
+    }
+  }
+
+  function restoreDraft(userId) {
+    if (!userId) return;
+    restoringDraft = true;
+    try {
+      const raw = localStorage.getItem(draftKey(userId));
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      if (!draft || typeof draft !== "object" || Array.isArray(draft)) return;
+      const limits = {
+        requestNickname: 40,
+        requestTitle: 80,
+        requestDescription: 1000,
+        requestFeatures: 600,
+        requestOther: 300
+      };
+      for (const [id, maxLength] of Object.entries(limits)) {
+        const field = document.getElementById(id);
+        if (field && typeof draft[id] === "string") {
+          field.value = Array.from(draft[id]).slice(0, maxLength).join("");
+        }
+      }
+      if (status) status.textContent = "このアカウントの保存済み下書きを復元しました。";
+    } catch (_) {
+      if (status) status.textContent = "保存済み下書きを読み込めませんでした。";
+    } finally {
+      restoringDraft = false;
+    }
+  }
+
+  function clearDraft(userId) {
+    if (!userId) return;
+    try {
+      localStorage.removeItem(draftKey(userId));
+    } catch (_) {
+      if (status) status.textContent = "送信後の下書きを削除できませんでした。";
+    }
+  }
 
   function setAuthState(session) {
     const loggedIn = Boolean(session && session.user);
+    const nextUserId = loggedIn ? session.user.id : null;
+    if (nextUserId && nextUserId !== activeUserId) {
+      activeUserId = nextUserId;
+      restoreDraft(activeUserId);
+    } else if (!nextUserId) {
+      activeUserId = null;
+    }
     form.hidden = !loggedIn;
     if (loginRequired) loginRequired.hidden = loggedIn;
     if (loginAccount) {
@@ -21,6 +89,15 @@
         : "";
     }
   }
+
+  for (const id of draftFields) {
+    const field = document.getElementById(id);
+    if (field) {
+      field.addEventListener("input", saveDraft);
+      field.addEventListener("change", saveDraft);
+    }
+  }
+  form.addEventListener("reset", () => clearDraft(activeUserId));
 
   function initAuth() {
     if (!window.supabase || typeof window.supabase.createClient !== "function") {
@@ -32,7 +109,6 @@
       publishableKey,
       { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
     );
-    // Share this same authenticated client with page-feedback.js.
     window.__mhnSupabaseClient = supabaseClient;
     supabaseClient.auth.onAuthStateChange((_event, session) => setAuthState(session));
     supabaseClient.auth.getSession().then(({ data, error }) => {
@@ -61,6 +137,7 @@
       status.textContent = "依頼を送信するにはMHNアカウントへのログインが必要です。";
       return;
     }
+    setAuthState(session);
     const data = new FormData(form);
     const website = String(data.get("website") || "");
     const title = String(data.get("title") || "").trim();
@@ -120,6 +197,7 @@
         }
         return;
       }
+      clearDraft(session.user.id);
       form.reset();
       status.textContent = "依頼を受け付けました。運営が内容を確認します。公開が決まるまでは、依頼内容や成果物は公開されません。";
       window.dispatchEvent(new Event("mhn:html-request-submitted"));
