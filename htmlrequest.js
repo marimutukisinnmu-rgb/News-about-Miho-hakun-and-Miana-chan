@@ -14,8 +14,13 @@
   let activeUserId = null;
   let restoringDraft = false;
 
-  function draftKey(userId) {
-    return draftPrefix + userId;
+  function draftKey(userId) { return draftPrefix + userId; }
+
+  function clearFields() {
+    for (const id of draftFields) {
+      const field = document.getElementById(id);
+      if (field) field.value = "";
+    }
   }
 
   function saveDraft() {
@@ -74,11 +79,10 @@
   function setAuthState(session) {
     const loggedIn = Boolean(session && session.user);
     const nextUserId = loggedIn ? session.user.id : null;
-    if (nextUserId && nextUserId !== activeUserId) {
+    if (nextUserId !== activeUserId) {
       activeUserId = nextUserId;
-      restoreDraft(activeUserId);
-    } else if (!nextUserId) {
-      activeUserId = null;
+      clearFields();
+      if (activeUserId) restoreDraft(activeUserId);
     }
     form.hidden = !loggedIn;
     if (loginRequired) loginRequired.hidden = loggedIn;
@@ -97,7 +101,6 @@
       field.addEventListener("change", saveDraft);
     }
   }
-  form.addEventListener("reset", () => clearDraft(activeUserId));
 
   function initAuth() {
     if (!window.supabase || typeof window.supabase.createClient !== "function") {
@@ -198,7 +201,7 @@
         return;
       }
       clearDraft(session.user.id);
-      form.reset();
+      clearFields();
       status.textContent = "依頼を受け付けました。運営が内容を確認します。公開が決まるまでは、依頼内容や成果物は公開されません。";
       window.dispatchEvent(new Event("mhn:html-request-submitted"));
     } catch (_) {
