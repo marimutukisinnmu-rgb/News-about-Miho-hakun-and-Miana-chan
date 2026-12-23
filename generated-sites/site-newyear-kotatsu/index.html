@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17243b">
+<meta name="description" content="13匹の猫たちと、こたつでのんびり年越し。2027年のカウントダウンと新年のお祝いを楽しもう。">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'self';">
+<title>ねこたちの年越しこたつ</title>
+<style>
+:root{color-scheme:dark;--ink:#f8f1df;--muted:#c2c8d6;--gold:#f3d58b;--red:#d86d68;--panel:rgba(22,34,54,.84);--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box}
+html{min-height:100%;background:#111b30;scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 50% 0,#34496b 0,transparent 42%),linear-gradient(160deg,#1b2944,#101a2d 68%,#171e30);overflow-x:hidden}
+button{font:inherit}
+a{color:#ffe5a7}
+.page{width:min(1120px,100%);margin:auto;padding:22px clamp(14px,3vw,32px) 34px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}
+.brand{font-size:.76rem;font-weight:900;letter-spacing:.16em;color:#e8d9b7}
+.back{color:#d9e2f2;text-decoration:none;border:1px solid var(--line);padding:8px 13px;border-radius:999px;font-size:.8rem}
+.hero{text-align:center;margin:16px auto 25px}
+.eyebrow{color:var(--gold);font-size:.72rem;font-weight:850;letter-spacing:.28em;margin:0 0 10px}
+h1{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:clamp(2rem,6vw,3.8rem);line-height:1.18;font-weight:700;letter-spacing:.06em;margin:0;text-shadow:0 5px 30px #050b18}
+.subtitle{color:#d0d8e6;margin:12px 0 0;font-size:.95rem}
+.count-panel{width:min(720px,100%);margin:0 auto 26px;padding:20px clamp(14px,3vw,28px);text-align:center;border:1px solid rgba(255,226,168,.26);border-radius:22px;background:linear-gradient(135deg,rgba(37,52,76,.92),rgba(24,35,58,.9));box-shadow:0 18px 55px #050b1850,inset 0 1px #ffffff12}
+.count-label{color:var(--gold);font-size:.72rem;letter-spacing:.2em;font-weight:850;margin:0 0 12px}
+.countdown{display:flex;justify-content:center;align-items:flex-start;gap:clamp(7px,2.5vw,22px);font-variant-numeric:tabular-nums}
+.unit{min-width:58px}
+.digit{font-size:clamp(2rem,8vw,4rem);font-weight:800;line-height:1;color:#fff4d9;text-shadow:0 0 24px #f2d48a45}
+.unit-label{display:block;color:#bdc7d7;font-size:.72rem;margin-top:8px;letter-spacing:.08em}
+.colon{font-size:clamp(1.7rem,6vw,3rem);line-height:1;color:#d5b875;opacity:.85}
+.date-line{margin:14px 0 0;color:#c7d0df;font-size:.82rem}
+.room{position:relative;min-height:440px;padding:18px 18px 24px;overflow:hidden;border:1px solid #ffffff20;border-radius:26px;background:linear-gradient(180deg,#263b58 0%,#34445a 54%,#725d55 54%,#59483f 100%);box-shadow:0 22px 65px #050b1855}
+.window{position:absolute;top:22px;left:5%;width:26%;height:155px;border:9px solid #6b5148;border-radius:12px;background:linear-gradient(#172b4b,#344f70 68%,#a7b8c8);box-shadow:inset 0 0 0 2px #c6a98c}
+.window:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:5px;background:#b9997c}
+.window:after{content:"";position:absolute;top:50%;left:0;right:0;height:5px;background:#b9997c}
+.snow{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.snow i{position:absolute;top:-15px;color:#fff;opacity:.75;font-style:normal;animation:fall 8s linear infinite}
+.snow i:nth-child(1){left:12%;animation-delay:-2s}.snow i:nth-child(2){left:23%;animation-delay:-5s}.snow i:nth-child(3){left:33%;animation-delay:-1s}.snow i:nth-child(4){left:77%;animation-delay:-4s}.snow i:nth-child(5){left:88%;animation-delay:-6s}
+@keyframes fall{to{transform:translateY(210px) rotate(180deg)}}
+.lamp{position:absolute;right:9%;top:32px;width:74px;height:85px;border-radius:50% 50% 12px 12px;background:radial-gradient(ellipse,#ffe6a7 0,#f6c66e 36%,#e3a35b 70%,transparent 72%);filter:drop-shadow(0 0 22px #ffd27b88)}
+.lamp:after{content:"";position:absolute;left:35px;top:65px;width:4px;height:64px;background:#b99b78}
+.tv{position:absolute;right:7%;top:112px;width:170px;height:104px;border:9px solid #302d36;border-radius:12px;background:#101a2a;box-shadow:0 8px 0 #1a202c,0 12px 18px #1118;display:grid;place-items:center;text-align:center;padding:8px}
+.tv-screen{width:100%;height:100%;display:grid;place-items:center;border-radius:3px;background:radial-gradient(circle at 50% 45%,#586e8d,#202e4a 72%);color:#ffe6ad;font-family:serif;font-size:1.15rem;line-height:1.35}
+.tv-stand{position:absolute;right:12%;top:216px;width:105px;height:12px;background:#493b38;border-radius:3px}
+.shelf{position:absolute;left:4%;top:220px;width:29%;height:10px;background:#795b4a;border-radius:4px}
+.plant{position:absolute;left:7%;top:173px;font-size:2.6rem;filter:drop-shadow(0 4px 2px #1115)}
+.rug{position:absolute;left:7%;right:7%;bottom:10px;height:210px;border-radius:50%;background:radial-gradient(ellipse,#aa8170 0,#916b62 56%,#6d514e 72%,transparent 73%);opacity:.85}
+.kotatsu{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);width:min(420px,62%);height:160px;z-index:2}
+.tabletop{position:absolute;left:0;right:0;top:0;height:44px;border-radius:15px;background:linear-gradient(#bd8b59,#8c5d3e);border:5px solid #d4a16a;box-shadow:0 8px 0 #62422f,0 12px 20px #2118}
+.blanket{position:absolute;left:5%;right:5%;top:39px;height:112px;border-radius:8px 8px 28px 28px;background:repeating-linear-gradient(135deg,#9b3849 0 18px,#ad4c57 18px 36px);border:5px solid #d18a73;box-shadow:0 12px 14px #2517}
+.blanket:after{content:"";position:absolute;inset:8px;border:1px dashed #f2c7a477;border-radius:5px}
+.leg{position:absolute;top:135px;width:12px;height:27px;border-radius:0 0 7px 7px;background:#60412f}.leg.left{left:22%}.leg.right{right:22%}
+.mikan{position:absolute;z-index:3;top:4px;left:50%;transform:translateX(-50%);font-size:1.5rem}
+.cat-orbit{position:absolute;inset:0;z-index:4;pointer-events:none}
+.cat{position:absolute;display:flex;align-items:center;gap:5px;padding:5px 8px 5px 5px;border:1px solid #ffffff20;border-radius:999px;background:#17243bd9;box-shadow:0 5px 12px #10182840;white-space:nowrap}
+.cat-face{font-size:1.75rem;line-height:1.1;filter:drop-shadow(0 2px 2px #0004)}
+.cat-name{font-size:.66rem;color:#f5e8cf}
+.c1{left:36%;top:42%}.c2{left:7%;top:46%}.c3{right:6%;top:45%}.c4{left:9%;bottom:17%}.c5{right:8%;bottom:18%}.c6{left:31%;bottom:7%}.c7{right:30%;bottom:7%}.c8{left:42%;top:24%}.c9{left:2%;top:23%}.c10{right:2%;top:24%}.c11{left:18%;top:67%}.c12{right:18%;top:67%}.c13{left:50%;bottom:28%;transform:translateX(-50%)}
+.cozy-note{position:relative;z-index:5;margin:10px 0 0;text-align:center;color:#f7e7c8;font-size:.82rem;text-shadow:0 2px 5px #30221f}
+.cat-list{margin:24px 0 0;padding:18px;border:1px solid var(--line);border-radius:20px;background:var(--panel)}
+.section-title{margin:0 0 14px;font-size:1rem;color:#f4dfb1}
+.cat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.cat-card{display:flex;align-items:center;gap:8px;min-width:0;padding:9px 10px;border-radius:12px;background:#ffffff0b;border:1px solid #ffffff10}
+.cat-card .emoji{font-size:1.55rem}.cat-card strong{display:block;font-size:.78rem}.cat-card small{display:block;color:#aeb9ca;font-size:.66rem;margin-top:2px}
+.footer{text-align:center;color:#aab5c8;font-size:.72rem;line-height:1.8;margin:24px 0 0}
+.celebration{display:none;position:fixed;inset:0;z-index:20;place-items:center;background:radial-gradient(ellipse at center,#263d61f2,#0b1425f7);padding:20px;text-align:center}
+.celebration.show{display:grid}
+.celebration-card{max-width:720px;animation:pop .8s cubic-bezier(.2,.8,.2,1) both}
+.celebration h2{font-size:clamp(2.8rem,12vw,7rem);line-height:1.05;margin:0;color:#ffe7a7;text-shadow:0 0 25px #ffd36d80,0 8px 0 #9b4c4b}
+.celebration p{font-size:clamp(1rem,3vw,1.4rem);color:#fff4df}
+.jump-cats{font-size:clamp(2.2rem,8vw,4rem);letter-spacing:.08em;animation:bounce .75s ease-in-out infinite alternate}
+.celebration .small-note{font-size:.85rem;color:#d2dcec}
+@keyframes pop{from{opacity:0;transform:scale(.75)}to{opacity:1;transform:scale(1)}}
+@keyframes bounce{to{transform:translateY(-28px)}}
+body.celebrating .cat{animation:launch 1.2s ease-in-out infinite alternate}
+@keyframes launch{to{transform:translateY(-26px) rotate(-8deg)}}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:22;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:8px;height:14px;background:#f5d47f;animation:confetti 4s linear infinite}
+.confetti i:nth-child(3n){background:#e47c78}.confetti i:nth-child(3n+1){background:#b6d4ef}
+@keyframes confetti{to{transform:translateY(110vh) rotate(740deg)}}
+@media(max-width:760px){.room{min-height:520px}.window{width:32%;height:125px}.tv{top:105px;right:4%;width:140px;height:88px}.tv-stand{right:8%;top:194px}.lamp{right:8%;top:22px}.kotatsu{width:72%;bottom:100px}.c1{left:34%;top:44%}.c2{left:1%;top:48%}.c3{right:1%;top:48%}.c4{left:2%;bottom:15%}.c5{right:2%;bottom:15%}.c6{left:24%;bottom:5%}.c7{right:24%;bottom:5%}.c8{left:41%;top:25%}.c9{left:0;top:19%}.c10{right:0;top:19%}.c11{left:5%;top:69%}.c12{right:5%;top:69%}.c13{left:50%;bottom:28%}.cat{padding:4px 6px 4px 4px}.cat-face{font-size:1.45rem}.cat-name{font-size:.58rem}.cat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){.page{padding-top:14px}.brand{font-size:.65rem}.back{font-size:.72rem}.count-panel{padding:17px 9px}.unit{min-width:48px}.unit-label{font-size:.62rem}.room{min-height:500px;padding:10px}.kotatsu{width:76%;height:145px;bottom:93px}.blanket{height:100px}.cat-name{display:none}.cat{padding:3px;background:#17243be8}.c1{left:35%}.c6{left:22%}.c7{right:22%}.c8{left:42%}.c13{bottom:28%}.cat-list{padding:13px}.cat-card{padding:8px 6px;gap:6px}.cat-card strong{font-size:.7rem}.cat-card small{font-size:.6rem}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="topbar"><span class="brand">MHN · NEW YEAR SPECIAL</span><a class="back" href="../../index.html">MHNへ戻る ↗</a></header>
+<main>
+<section class="hero"><p class="eyebrow">A COZY NEW YEAR WITH 13 CATS</p><h1>ねこたちの年越しこたつ</h1><p class="subtitle">あたたかいこたつで、みんなでのんびり新年を待とう。</p></section>
+<section class="count-panel" aria-label="新年までのカウントダウン">
+<p class="count-label" id="countLabel">NEXT NEW YEAR · 2027</p>
+<div class="countdown" id="countdown">
+<div class="unit"><span class="digit" id="days">--</span><span class="unit-label">日</span></div><span class="colon">:</span>
+<div class="unit"><span class="digit" id="hours">--</span><span class="unit-label">時間</span></div><span class="colon">:</span>
+<div class="unit"><span class="digit" id="minutes">--</span><span class="unit-label">分</span></div><span class="colon">:</span>
+<div class="unit"><span class="digit" id="seconds">--</span><span class="unit-label">秒</span></div>
+</div>
+<p class="date-line" id="dateLine">日本時間でカウントしています</p>
+</section>
+<section class="room" aria-label="13匹の猫がこたつでくつろぐ部屋">
+<div class="window" aria-hidden="true"></div><div class="lamp" aria-hidden="true"></div>
+<div class="tv" aria-label="テレビ"><div class="tv-screen" id="tvScreen">ゆく年<br>くる年</div></div><div class="tv-stand" aria-hidden="true"></div>
+<div class="shelf" aria-hidden="true"></div><div class="plant" aria-hidden="true">🪴</div>
+<div class="snow" aria-hidden="true"><i>❄</i><i>✦</i><i>❄</i><i>✧</i><i>❄</i></div>
+<div class="rug" aria-hidden="true"></div>
+<div class="kotatsu" aria-label="こたつ"><div class="tabletop"></div><div class="mikan">🍊</div><div class="blanket"></div><div class="leg left"></div><div class="leg right"></div></div>
+<div class="cat-orbit" aria-hidden="true">
+<div class="cat c1"><span class="cat-face">🐈‍⬛</span><span class="cat-name">くろまる</span></div>
+<div class="cat c2"><span class="cat-face">🐈</span><span class="cat-name">しろ</span></div>
+<div class="cat c3"><span class="cat-face">🐱</span><span class="cat-name">ハチ</span></div>
+<div class="cat c4"><span class="cat-face">😺</span><span class="cat-name">みけ</span></div>
+<div class="cat c5"><span class="cat-face">😸</span><span class="cat-name">グレー</span></div>
+<div class="cat c6"><span class="cat-face">😽</span><span class="cat-name">おもち</span></div>
+<div class="cat c7"><span class="cat-face">🙀</span><span class="cat-name">びっくり</span></div>
+<div class="cat c8"><span class="cat-face">😻</span><span class="cat-name">ほし</span></div>
+<div class="cat c9"><span class="cat-face">🐾</span><span class="cat-name">ちび</span></div>
+<div class="cat c10"><span class="cat-face">🐈</span><span class="cat-name">しま</span></div>
+<div class="cat c11"><span class="cat-face">😼</span><span class="cat-name">つん</span></div>
+<div class="cat c12"><span class="cat-face">😹</span><span class="cat-name">わら</span></div>
+<div class="cat c13"><span class="cat-face">😴</span><span class="cat-name">ねむねむ</span></div>
+</div>
+<p class="cozy-note">テレビを見ながら、みかんを食べて、のんびり年越し。</p>
+</section>
+<section class="cat-list" aria-labelledby="catTitle"><h2 class="section-title" id="catTitle">こたつのまわりの13匹</h2><div class="cat-grid">
+<div class="cat-card"><span class="emoji">🐈‍⬛</span><span><strong>くろまる</strong><small>黒猫。夜が大好き。</small></span></div>
+<div class="cat-card"><span class="emoji">🐈</span><span><strong>しろ</strong><small>白猫。ふわふわ。</small></span></div>
+<div class="cat-card"><span class="emoji">🐱</span><span><strong>ハチ</strong><small>ハチワレ。しっかり者。</small></span></div>
+<div class="cat-card"><span class="emoji">😺</span><span><strong>みけ</strong><small>三毛猫。おしゃべり。</small></span></div>
+<div class="cat-card"><span class="emoji">😸</span><span><strong>グレー</strong><small>灰色猫。おっとり。</small></span></div>
+<div class="cat-card"><span class="emoji">😽</span><span><strong>おもち</strong><small>まんまる寝ころび。</small></span></div>
+<div class="cat-card"><span class="emoji">🙀</span><span><strong>びっくり</strong><small>テレビに夢中。</small></span></div>
+<div class="cat-card"><span class="emoji">😻</span><span><strong>ほし</strong><small>きらきら目の猫。</small></span></div>
+<div class="cat-card"><span class="emoji">🐾</span><span><strong>ちび</strong><small>小さくて元気。</small></span></div>
+<div class="cat-card"><span class="emoji">🐈</span><span><strong>しま</strong><small>しま模様。</small></span></div>
+<div class="cat-card"><span class="emoji">😼</span><span><strong>つん</strong><small>ちょっぴりクール。</small></span></div>
+<div class="cat-card"><span class="emoji">😹</span><span><strong>わら</strong><small>いつもごきげん。</small></span></div>
+<div class="cat-card"><span class="emoji">😴</span><span><strong>ねむねむ</strong><small>無限に寝られる。</small></span></div>
+</div></section>
+</main>
+<footer class="footer">時刻は日本標準時（JST）で判定しています。<br>13匹といっしょに、ゆったりした年越しを。</footer>
+</div>
+<section class="celebration" id="celebration" aria-hidden="true">
+<div class="confetti" aria-hidden="true"><i style="left:5%;animation-delay:-1s"></i><i style="left:14%;animation-delay:-2s"></i><i style="left:23%;animation-delay:-3s"></i><i style="left:32%;animation-delay:-.5s"></i><i style="left:42%;animation-delay:-2.5s"></i><i style="left:52%;animation-delay:-1.5s"></i><i style="left:62%;animation-delay:-3.5s"></i><i style="left:72%;animation-delay:-.8s"></i><i style="left:82%;animation-delay:-2.2s"></i><i style="left:92%;animation-delay:-1.2s"></i></div>
+<div class="celebration-card"><div class="jump-cats" aria-hidden="true">🐈 🐈‍⬛ 🐱 😺 🐈</div><h2>年明け！！！</h2><p id="celebrationYear">2027年 あけましておめでとう！</p><p>ジャンプ！……あれ？ 猫たち、地球にいなかった！？</p><div class="jump-cats" aria-hidden="true">😻 🐾 😸 🐈 😴</div><p class="small-note">13匹みんなで、新しい一年へ！</p>
+</div>
+</section>
+<script>
+(()=>{"use strict";
+const $=id=>document.getElementById(id);
+const zone="Asia/Tokyo";
+const dateParts=new Intl.DateTimeFormat("en-CA",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts;
+function jstParts(now){
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(now);
+ const out={};for(const p of parts)if(p.type!=="literal")out[p.type]=Number(p.value);return out;
+}
+const pad=n=>String(n).padStart(2,"0");
+function tick(){
+ const now=new Date(),p=jstParts(now);
+ const isNewYearDay=p.month===1&&p.day===1;
+ if(isNewYearDay){
+   $("countLabel").textContent="HAPPY NEW YEAR · "+p.year;
+   $("countdown").hidden=true;
+   $("dateLine").textContent=p.year+"年1月1日 · 日本時間";
+   $("tvScreen").innerHTML="あけまして<br>おめでとう！";
+   $("celebrationYear").textContent=p.year+"年 あけましておめでとう！";
+   $("celebration").classList.add("show");
+   $("celebration").setAttribute("aria-hidden","false");
+   document.body.classList.add("celebrating");
+   return;
+ }
+ const targetYear=p.year+1;
+ const target=new Date(Date.UTC(targetYear,0,1,0,0,0)-9*60*60*1000);
+ const diff=Math.max(0,target.getTime()-now.getTime());
+ const totalSeconds=Math.floor(diff/1000);
+ const days=Math.floor(totalSeconds/86400);
+ const hours=Math.floor(totalSeconds%86400/3600);
+ const minutes=Math.floor(totalSeconds%3600/60);
+ const seconds=totalSeconds%60;
+ $("countLabel").textContent="NEXT NEW YEAR · "+targetYear;
+ $("days").textContent=String(days);
+ $("hours").textContent=pad(hours);
+ $("minutes").textContent=pad(minutes);
+ $("seconds").textContent=pad(seconds);
+ $("countdown").hidden=false;
+ $("dateLine").textContent=targetYear+"年1月1日 0:00（日本時間）まで";
+ $("tvScreen").innerHTML="ゆく年<br>くる年";
+ $("celebration").classList.remove("show");
+ $("celebration").setAttribute("aria-hidden","true");
+ document.body.classList.remove("celebrating");
+}
+tick();
+setInterval(tick,1000);
+})();
+</script>
+</body>
+</html>
