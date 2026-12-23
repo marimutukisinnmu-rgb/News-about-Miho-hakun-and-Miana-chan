@@ -43,6 +43,6 @@
 - [ロイター：日系企業2社へのガリウム輸出関連処分](https://finance.yahoo.co.jp/news/detail/4f726fcfae0789bd9671ad426fe307ddac2a7df6)（2026年12月23日）
 - [日経平均プロフィル：ヒストリカルデータ](https://indexes.nikkei.co.jp/nkave/archives/data)（2026年12月23日更新）
 - [日本銀行：12月23日の外国為替市況](https://www.boj.or.jp/statistics/market/forex/fxdaily/fxlist/fx261223.pdf)
-- [気象庁：大阪府の天気予報](https://www.data.jma.go.jp/multi/yoho/yoho_detail.html?code=270000)（2026年12月23日05時発表）
+- [FNN：大阪府の12月24日天気予報](https://www.fnn.jp/articles/-/1177279)（大阪管区気象台12月23日17時発表）
 - [ウェザーニュース：12月24日の全国天気](https://weathernews.jp/news/202612/230161/)（2026年12月23日16時40分）
 ↑i↑
