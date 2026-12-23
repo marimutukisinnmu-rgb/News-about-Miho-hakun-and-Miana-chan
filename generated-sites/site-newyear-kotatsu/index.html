@@ -93,6 +93,17 @@ body.celebrating .cat-pose.jump{display:block}
 .jump-cats img{width:clamp(38px,6vw,68px);height:62px;object-fit:contain;animation:bounce .75s ease-in-out infinite alternate}
 .jump-cats img:nth-child(2n){animation-delay:.12s}
 @media(max-width:430px){.cat-face{width:44px;height:42px}.jump-cats img{width:38px;height:42px}}
+
+.cat-list-image{width:42px;height:42px;flex:none;object-fit:contain;filter:drop-shadow(0 2px 2px #0004)}
+.cat-face{font-size:0}
+.cat-face .cat-pose{display:block}
+.cat-face .cat-pose.jump{display:none}
+body.celebrating .cat-face .cat-pose.normal{display:none}
+body.celebrating .cat-face .cat-pose.jump{display:block}
+body.celebrating .cat.c13{animation:launch-center 1.2s ease-in-out infinite alternate}
+@keyframes launch-center{to{transform:translateX(-50%) translateY(-26px) rotate(-8deg)}}
+@media(max-width:430px){.cat-list-image{width:34px;height:34px}}
+@media(prefers-reduced-motion:reduce){body.celebrating .cat{animation:none!important}.jump-cats img{animation:none!important}}
 </style>
 </head>
 <body>
@@ -135,19 +146,19 @@ body.celebrating .cat-pose.jump{display:block}
 <p class="cozy-note">テレビを見ながら、みかんを食べて、のんびり年越し。</p>
 </section>
 <section class="cat-list" aria-labelledby="catTitle"><h2 class="section-title" id="catTitle">こたつのまわりの13匹</h2><div class="cat-grid">
-<div class="cat-card"><span class="emoji">🐈‍⬛</span><span><strong>くろまる</strong><small>黒猫。夜が大好き。</small></span></div>
-<div class="cat-card"><span class="emoji">🐈</span><span><strong>しろ</strong><small>白猫。ふわふわ。</small></span></div>
-<div class="cat-card"><span class="emoji">🐱</span><span><strong>ハチ</strong><small>ハチワレ。しっかり者。</small></span></div>
-<div class="cat-card"><span class="emoji">😺</span><span><strong>みけ</strong><small>三毛猫。おしゃべり。</small></span></div>
-<div class="cat-card"><span class="emoji">😸</span><span><strong>グレー</strong><small>灰色猫。おっとり。</small></span></div>
-<div class="cat-card"><span class="emoji">😽</span><span><strong>おもち</strong><small>まんまる寝ころび。</small></span></div>
-<div class="cat-card"><span class="emoji">🙀</span><span><strong>びっくり</strong><small>テレビに夢中。</small></span></div>
-<div class="cat-card"><span class="emoji">😻</span><span><strong>ほし</strong><small>きらきら目の猫。</small></span></div>
-<div class="cat-card"><span class="emoji">🐾</span><span><strong>ちび</strong><small>小さくて元気。</small></span></div>
-<div class="cat-card"><span class="emoji">🐈</span><span><strong>しま</strong><small>しま模様。</small></span></div>
-<div class="cat-card"><span class="emoji">😼</span><span><strong>つん</strong><small>ちょっぴりクール。</small></span></div>
-<div class="cat-card"><span class="emoji">😹</span><span><strong>わら</strong><small>いつもごきげん。</small></span></div>
-<div class="cat-card"><span class="emoji">😴</span><span><strong>ねむねむ</strong><small>無限に寝られる。</small></span></div>
+<div class="cat-card"><img class="cat-list-image" src="cats/cat-01-normal.svg" alt=""><span><strong>くろまる</strong><small>黒猫。夜が大好き。</small></span></div>
+<div class="cat-card"><img class="cat-list-image" src="cats/cat-02-normal.svg" alt=""><span><strong>しろ</strong><small>白猫。ふわふわ。</small></span></div>
+<div class="cat-card"><img class="cat-list-image" src="cats/cat-03-normal.svg" alt=""><span><strong>ハチ</strong><small>ハチワレ。しっかり者。</small></span></div>
+<div class="cat-card"><img class="cat-list-image" src="cats/cat-04-normal.svg" alt=""><span><strong>みけ</strong><small>三毛猫。おしゃべり。</small></span></div>
+<div class="cat-card"><img class="cat-list-image" src="cats/cat-05-normal.svg" alt=""><span><strong>グレー</strong><small>灰色猫。おっとり。</small></span></div>
+<div class="cat-card"><img class="cat-list-image" src="cats/cat-06-normal.svg" alt=""><span><strong>おもち</strong><small>まんまる寝ころび。</small></span></div>
+<div class="cat-card"><img class="cat-list-image" src="cats/cat-07-normal.svg" alt=""><span><strong>びっくり</strong><small>テレビに夢中。</small></span></div>
+<div class="cat-card"><img class="cat-list-image" src="cats/cat-08-normal.svg" alt=""><span><strong>ほし</strong><small>きらきら目の猫。</small></span></div>
+<div class="cat-card"><img class="cat-list-image" src="cats/cat-09-normal.svg" alt=""><span><strong>ちび</strong><small>小さくて元気。</small></span></div>
+<div class="cat-card"><img class="cat-list-image" src="cats/cat-10-normal.svg" alt=""><span><strong>しま</strong><small>しま模様。</small></span></div>
+<div class="cat-card"><img class="cat-list-image" src="cats/cat-11-normal.svg" alt=""><span><strong>つん</strong><small>ちょっぴりクール。</small></span></div>
+<div class="cat-card"><img class="cat-list-image" src="cats/cat-12-normal.svg" alt=""><span><strong>わら</strong><small>いつもごきげん。</small></span></div>
+<div class="cat-card"><img class="cat-list-image" src="cats/cat-13-normal.svg" alt=""><span><strong>ねむねむ</strong><small>無限に寝られる。</small></span></div>
 </div></section>
 </main>
 <footer class="footer">時刻は日本標準時（JST）で判定しています。<br>13匹といっしょに、ゆったりした年越しを。</footer>
@@ -169,13 +180,15 @@ function jstParts(now){
 const pad=n=>String(n).padStart(2,"0");
 function tick(){
  const now=new Date(),p=jstParts(now);
- const isNewYearDay=p.month===1&&p.day===1;
+ const previewNewYear=new URLSearchParams(location.search).get("preview")==="newyear";
+ const isNewYearDay=(p.month===1&&p.day===1)||previewNewYear;
+ const displayYear=previewNewYear?p.year+1:p.year;
  if(isNewYearDay){
    $("countLabel").textContent="HAPPY NEW YEAR · "+p.year;
    $("countdown").hidden=true;
-   $("dateLine").textContent=p.year+"年1月1日 · 日本時間";
+   $("dateLine").textContent=displayYear+"年1月1日 · 日本時間";
    $("tvScreen").innerHTML="あけまして<br>おめでとう！";
-   $("celebrationYear").textContent=p.year+"年 あけましておめでとう！";
+   $("celebrationYear").textContent=displayYear+"年 あけましておめでとう！";
    $("celebration").classList.add("show");
    $("celebration").setAttribute("aria-hidden","false");
    document.body.classList.add("celebrating");
