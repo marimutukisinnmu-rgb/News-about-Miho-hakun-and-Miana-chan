@@ -3,10 +3,44 @@
   "name": "mhn-31ch",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-17",
-  "durable_objects": {"bindings":[{"name":"THREAD_EVENTS","class_name":"ThreadEvents"}]},
-  "migrations":[{"tag":"v1","new_sqlite_classes":["ThreadEvents"]}],
-  "d1_databases":[{"binding":"DB","database_name":"mhn-31ch","database_id":"e96d2285-b2a4-41dc-abd1-ce68ad9d4fa3"}],
-  "vars":{"SUPABASE_URL":"https://ewiurxmmomtcjfvjfpus.supabase.co","SUPABASE_PUBLISHABLE_KEY":"sb_publishable_nvWYS-dOfApdIClbRV0A1Q_9UgaPM90"},
-  "assets":{"directory":"../../","binding":"ASSETS","run_worker_first":["/api/*","/ws/*","/healthz"]},
-  "observability":{"enabled":true,"logs":{"enabled":true,"invocation_logs":true,"persist":true,"head_sampling_rate":0.1,"redact_query_string":true},"traces":{"enabled":false}}
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "THREAD_EVENTS",
+        "class_name": "ThreadEvents"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "ThreadEvents"
+      ]
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mhn-31ch",
+      "database_id": "e96d2285-b2a4-41dc-abd1-ce68ad9d4fa3"
+    }
+  ],
+  "vars": {
+    "SUPABASE_URL": "https://ewiurxmmomtcjfvjfpus.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_nvWYS-dOfApdIClbRV0A1Q_9UgaPM90"
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+      "persist": true,
+      "head_sampling_rate": 0.1,
+      "redact_query_string": true
+    },
+    "traces": {
+      "enabled": false
+    }
+  }
 }
