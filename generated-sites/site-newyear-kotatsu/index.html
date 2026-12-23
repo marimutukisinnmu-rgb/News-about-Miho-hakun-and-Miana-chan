@@ -83,6 +83,16 @@ body.celebrating .cat{animation:launch 1.2s ease-in-out infinite alternate}
 @media(max-width:760px){.room{min-height:520px}.window{width:32%;height:125px}.tv{top:105px;right:4%;width:140px;height:88px}.tv-stand{right:8%;top:194px}.lamp{right:8%;top:22px}.kotatsu{width:72%;bottom:100px}.c1{left:34%;top:44%}.c2{left:1%;top:48%}.c3{right:1%;top:48%}.c4{left:2%;bottom:15%}.c5{right:2%;bottom:15%}.c6{left:24%;bottom:5%}.c7{right:24%;bottom:5%}.c8{left:41%;top:25%}.c9{left:0;top:19%}.c10{right:0;top:19%}.c11{left:5%;top:69%}.c12{right:5%;top:69%}.c13{left:50%;bottom:28%}.cat{padding:4px 6px 4px 4px}.cat-face{font-size:1.45rem}.cat-name{font-size:.58rem}.cat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:430px){.page{padding-top:14px}.brand{font-size:.65rem}.back{font-size:.72rem}.count-panel{padding:17px 9px}.unit{min-width:48px}.unit-label{font-size:.62rem}.room{min-height:500px;padding:10px}.kotatsu{width:76%;height:145px;bottom:93px}.blanket{height:100px}.cat-name{display:none}.cat{padding:3px;background:#17243be8}.c1{left:35%}.c6{left:22%}.c7{right:22%}.c8{left:42%}.c13{bottom:28%}.cat-list{padding:13px}.cat-card{padding:8px 6px;gap:6px}.cat-card strong{font-size:.7rem}.cat-card small{font-size:.6rem}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.cat-face{display:block;width:52px;height:48px;flex:none;position:relative}
+.cat-pose{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.cat-pose.jump{display:none}
+body.celebrating .cat-pose.normal{display:none}
+body.celebrating .cat-pose.jump{display:block}
+.jump-cats{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:2px;margin:8px auto;max-width:650px}
+.jump-cats img{width:clamp(38px,6vw,68px);height:62px;object-fit:contain;animation:bounce .75s ease-in-out infinite alternate}
+.jump-cats img:nth-child(2n){animation-delay:.12s}
+@media(max-width:430px){.cat-face{width:44px;height:42px}.jump-cats img{width:38px;height:42px}}
 </style>
 </head>
 <body>
@@ -144,7 +154,7 @@ body.celebrating .cat{animation:launch 1.2s ease-in-out infinite alternate}
 </div>
 <section class="celebration" id="celebration" aria-hidden="true">
 <div class="confetti" aria-hidden="true"><i style="left:5%;animation-delay:-1s"></i><i style="left:14%;animation-delay:-2s"></i><i style="left:23%;animation-delay:-3s"></i><i style="left:32%;animation-delay:-.5s"></i><i style="left:42%;animation-delay:-2.5s"></i><i style="left:52%;animation-delay:-1.5s"></i><i style="left:62%;animation-delay:-3.5s"></i><i style="left:72%;animation-delay:-.8s"></i><i style="left:82%;animation-delay:-2.2s"></i><i style="left:92%;animation-delay:-1.2s"></i></div>
-<div class="celebration-card"><div class="jump-cats" aria-hidden="true">🐈 🐈‍⬛ 🐱 😺 🐈</div><h2>年明け！！！</h2><p id="celebrationYear">2027年 あけましておめでとう！</p><p>ジャンプ！……あれ？ 猫たち、地球にいなかった！？</p><div class="jump-cats" aria-hidden="true">😻 🐾 😸 🐈 😴</div><p class="small-note">13匹みんなで、新しい一年へ！</p>
+<div class="celebration-card"><div class="jump-cats" aria-hidden="true"><img src="cats/cat-01-jump.svg" alt=""><img src="cats/cat-02-jump.svg" alt=""><img src="cats/cat-03-jump.svg" alt=""><img src="cats/cat-04-jump.svg" alt=""><img src="cats/cat-05-jump.svg" alt=""><img src="cats/cat-06-jump.svg" alt=""><img src="cats/cat-07-jump.svg" alt=""><img src="cats/cat-08-jump.svg" alt=""><img src="cats/cat-09-jump.svg" alt=""><img src="cats/cat-10-jump.svg" alt=""><img src="cats/cat-11-jump.svg" alt=""><img src="cats/cat-12-jump.svg" alt=""><img src="cats/cat-13-jump.svg" alt=""></div><h2>年明け！！！</h2><p id="celebrationYear">2027年 あけましておめでとう！</p><p>ジャンプ！……あれ？ 猫たち、地球にいなかった！？</p><p class="small-note">13匹みんなで、新しい一年へ！</p>
 </div>
 </section>
 <script>
