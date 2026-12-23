@@ -1,34 +1,34 @@
 # 31ch Cloudflare Worker
 
-This is an isolated Worker package named `mhn-31ch`. It serves the repository
-root as static assets and includes a health endpoint. It does not replace the
-existing production `mhn` Worker.
-
-The current board's realtime notifications use Supabase Realtime private
-Broadcast channels directly. This avoids an extra Worker WebSocket proxy hop.
-The Durable Object/WebSocket code in this package is a separate scaffold for
-future Worker-native realtime features; it is not used by the current board
-client and must not be considered the production notification path yet.
+This separate `mhn-31ch` Worker stores thread, post and report data in D1.
+Durable Objects provide per-thread WebSocket refresh notifications. The
+existing `mhn` Worker continues serving the main site; the board page on
+GitHub Pages calls this API Worker.
 
 ## Security model
 
-- Supabase remains authoritative for sign-in, RLS, guest posting, reports,
-  moderation, edits and deletes.
-- Broadcast payloads contain only a thread UUID and the fixed `refresh` event.
-- Clients fetch post rows through the existing Supabase RLS-protected queries.
-- Do not put service-role keys, Supabase secret keys, or Worker notify secrets
-  in browser code.
+- Supabase remains the sign-in and profile service.
+- Authenticated requests are verified through Supabase Auth. The Worker reads
+  the caller's profile role with that user's token before allowing moderation.
+- D1 is authoritative for 31ch threads, posts and reports.
+- Anonymous posting and reporting have rate limits; request bodies and text
+  lengths are checked by the Worker.
+- WebSocket events contain only a thread ID and refresh event. Clients fetch
+  board data from the Worker API.
+- The publishable Supabase key is public; do not add a service-role key to the
+  Worker or browser.
 
 ## Deploy
 
-Use the pinned/local Wrangler version after validating the config:
+From this directory:
 
 ```sh
 npm install
 npx wrangler types
 npx tsc --noEmit
 npx wrangler deploy --dry-run
+npx wrangler deploy
 ```
 
-Deploy this package as a separate Worker only after reviewing its bindings
-and static asset path. The production `mhn` Worker is deliberately untouched.
+The D1 schema is in `migrations/0001_init.sql`. The database is provisioned
+separately and bound in `wrangler.jsonc`.
