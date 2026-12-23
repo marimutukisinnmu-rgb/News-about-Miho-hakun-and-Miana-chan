@@ -1,151 +1,29 @@
 import { DurableObject } from "cloudflare:workers";
-
-interface Env {
-  ASSETS: Fetcher;
-  THREAD_EVENTS: DurableObjectNamespace<ThreadEvents>;
-}
-
-const JSON_HEADERS = {
-  "content-type": "application/json; charset=utf-8",
-  "cache-control": "no-store",
-};
-
-function json(data: unknown, status = 200): Response {
-  return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
-}
-
-function isUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
-}
-
-export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
-    const url = new URL(request.url);
-
-    if (url.pathname === "/healthz") {
-      return json({ ok: true, service: "31ch-worker" });
-    }
-
-    if (url.pathname === "/api/threads/notify" && request.method === "POST") {
-      const origin = request.headers.get("origin");
-      if (origin && origin !== url.origin && origin !== "https://marimutukisinnmu-rgb.github.io") {
-        return json({ error: "origin_not_allowed" }, 403);
-      }
-
-      const auth = request.headers.get("authorization") || "";
-      const expected = request.headers.get("x-31ch-notify-secret") || "";
-      // Notifications are authenticated server-to-server only. Never expose this secret to browsers.
-      if (!expected || auth !== `Bearer ${expected}`) {
-        return json({ error: "unauthorized" }, 401);
-      }
-
-      let body: { threadId?: string; event?: string };
-      try {
-        body = await request.json();
-      } catch {
-        return json({ error: "invalid_json" }, 400);
-      }
-
-      const threadId = String(body.threadId || "");
-      const event = String(body.event || "refresh");
-      if (!isUuid(threadId) || !["refresh", "thread_deleted"].includes(event)) {
-        return json({ error: "invalid_event" }, 400);
-      }
-
-      const id = env.THREAD_EVENTS.idFromName(threadId);
-      const stub = env.THREAD_EVENTS.get(id);
-      return stub.fetch("https://thread-events.internal/publish", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ event, threadId }),
-      });
-    }
-
-    if (url.pathname.startsWith("/ws/")) {
-      const threadId = url.pathname.slice(4);
-      if (!isUuid(threadId)) return json({ error: "invalid_thread_id" }, 400);
-      if (request.headers.get("upgrade")?.toLowerCase() !== "websocket") {
-        return json({ error: "websocket_upgrade_required" }, 426);
-      }
-      const id = env.THREAD_EVENTS.idFromName(threadId);
-      return env.THREAD_EVENTS.get(id).fetch(request);
-    }
-
-    // Keep static assets as the default path; the board remains in its existing folder.
-    return env.ASSETS.fetch(request);
-  },
+interface Env { DB:D1Database; THREAD_EVENTS:DurableObjectNamespace<ThreadEvents>; SUPABASE_URL:string; SUPABASE_PUBLISHABLE_KEY:string; }
+const ALLOWED=new Set(["https://marimutukisinnmu-rgb.github.io"]);
+const J={ "content-type":"application/json; charset=utf-8","cache-control":"no-store" };
+const json=(v:unknown,s=200)=>new Response(JSON.stringify(v),{status:s,headers:J});
+const uuid=(v:string)=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+async function hash(s:string){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function auth(req:Request,env:Env){const token=(req.headers.get("authorization")||"").replace(/^Bearer\s+/i,"");if(!token)return null;const r=await fetch(env.SUPABASE_URL+"/auth/v1/user",{headers:{apikey:env.SUPABASE_PUBLISHABLE_KEY,authorization:"Bearer "+token}});if(!r.ok)return null;const u=await r.json() as {id?:string};if(!u.id)return null;const p=await fetch(env.SUPABASE_URL+"/rest/v1/profiles?id=eq."+encodeURIComponent(u.id)+"&select=display_name,role",{headers:{apikey:env.SUPABASE_PUBLISHABLE_KEY,authorization:"Bearer "+token}});const rows=await p.json() as Array<{display_name?:string;role?:string}>;return {id:u.id,name:rows[0]?.display_name||"風吹けば名無し",admin:rows[0]?.role==="admin"}}
+async function signal(env:Env,id:string,event="refresh"){return env.THREAD_EVENTS.get(env.THREAD_EVENTS.idFromName(id)).fetch("https://events/publish",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({threadId:id,event})})}
+async function limit(env:Env,key:string,action:string,max:number){const now=Date.now(),from=now-600000;const row=await env.DB.prepare("SELECT COUNT(*) n FROM rate_events WHERE key=? AND action=? AND created_at>?").bind(key,action,from).first<{n:number}>();if((row?.n||0)>=max)return false;await env.DB.prepare("INSERT INTO rate_events(key,action,created_at) VALUES(?,?,?)").bind(key,action,now).run();return true}
+export default {async fetch(req:Request,env:Env){const u=new URL(req.url),origin=req.headers.get("origin");if(origin&&!ALLOWED.has(origin)&&origin!==u.origin)return json({error:"origin_not_allowed"},403);if(req.method==="OPTIONS")return new Response(null,{status:204,headers:{...J,"access-control-allow-origin":origin||"*","access-control-allow-methods":"GET,POST,PATCH,DELETE,OPTIONS","access-control-allow-headers":"authorization,content-type","vary":"Origin"}});
+if(u.pathname==="/healthz")return json({ok:true,service:"31ch"});
+if(u.pathname.startsWith("/ws/")){const id=u.pathname.slice(4);if(!uuid(id)||req.headers.get("upgrade")?.toLowerCase()!=="websocket")return json({error:"bad_websocket_request"},400);return env.THREAD_EVENTS.get(env.THREAD_EVENTS.idFromName(id)).fetch(req)}
+const user=await auth(req,env),method=req.method;
+try{
+if(u.pathname==="/api/threads"&&method==="GET"){const offset=Math.max(0,Number(u.searchParams.get("offset"))||0),limitN=Math.min(30,Math.max(1,Number(u.searchParams.get("limit"))||30)),q=(u.searchParams.get("search")||"").slice(0,80);const pattern="%"+q.replace(/[\\%_]/g,"")+"%";const [rows,count]=await Promise.all([env.DB.prepare("SELECT id,title,created_at,updated_at FROM threads WHERE title LIKE ? ORDER BY updated_at DESC LIMIT ? OFFSET ?").bind(pattern,limitN,offset).all(),env.DB.prepare("SELECT COUNT(*) total FROM threads WHERE title LIKE ?").bind(pattern).first<{total:number}>()]);return json({threads:rows.results,total:count?.total||0})}
+const threadMatch=u.pathname.match(/^\/api\/threads\/([0-9a-f-]+)$/i);if(threadMatch&&method==="GET"){const t=await env.DB.prepare("SELECT id,title,created_at,updated_at FROM threads WHERE id=?").bind(threadMatch[1]).first();return t?json(t):json({error:"not_found"},404)}
+if(u.pathname==="/api/threads"&&method==="POST"){const b=await req.json() as any,title=String(b.title||"").trim(),body=String(b.body||"").trim();if(title.length<1||title.length>120||body.length<1||body.length>2000)return json({error:"invalid_input"},400);const key=user?.id||await hash("g:"+(String(b.clientKey||"").slice(0,128))+"|"+(req.headers.get("cf-connecting-ip")||""));if(!await limit(env,key,"thread",6))return json({error:"RATE_LIMITED"},429);const id=crypto.randomUUID(),now=new Date().toISOString();await env.DB.batch([env.DB.prepare("INSERT INTO threads(id,title,owner_id,created_at,updated_at) VALUES(?,?,?,?,?)").bind(id,title,user?.id||null,now,now),env.DB.prepare("INSERT INTO posts(thread_id,owner_id,display_name,body,created_at) VALUES(?,?,?,?,?)").bind(id,user?.id||null,user?.name||"風吹けば名無し",body,now)]);await signal(env,id);return json({id},201)}
+if(threadMatch&&method==="DELETE"){const id=threadMatch[1],t=await env.DB.prepare("SELECT owner_id FROM threads WHERE id=?").bind(id).first<{owner_id:string|null}>();if(!t)return json({error:"not_found"},404);if(!user||(!user.admin&&t.owner_id!==user.id))return json({error:"AUTHENTICATION_REQUIRED"},403);await env.DB.prepare("DELETE FROM threads WHERE id=?").bind(id).run();await signal(env,id,"thread_deleted");return json({ok:true})}
+const postsMatch=u.pathname.match(/^\/api\/threads\/([0-9a-f-]+)\/posts$/i);if(postsMatch&&method==="GET"){const id=postsMatch[1],before=Number(u.searchParams.get("before"))||Number.MAX_SAFE_INTEGER,after=Number(u.searchParams.get("after"))||0,n=Math.min(101,Number(u.searchParams.get("limit"))||100);const rows=await env.DB.prepare("SELECT id,thread_id,display_name,body,created_at FROM posts WHERE thread_id=? AND id>? AND id<? ORDER BY id DESC LIMIT ?").bind(id,after,before,n).all();return json({posts:rows.results})}
+if(postsMatch&&method==="POST"){const id=postsMatch[1],b=await req.json() as any,body=String(b.body||"").trim();if(body.length<1||body.length>2000)return json({error:"invalid_input"},400);const key=user?.id||await hash("g:"+(String(b.clientKey||"").slice(0,128))+"|"+(req.headers.get("cf-connecting-ip")||""));if(!await limit(env,key,"reply",300))return json({error:"RATE_LIMITED"},429);const exists=await env.DB.prepare("SELECT id FROM threads WHERE id=?").bind(id).first();if(!exists)return json({error:"not_found"},404);const r=await env.DB.prepare("INSERT INTO posts(thread_id,owner_id,display_name,body,created_at) VALUES(?,?,?,?,?)").bind(id,user?.id||null,user?.name||"風吹けば名無し",body,new Date().toISOString()).run();await env.DB.prepare("UPDATE threads SET updated_at=? WHERE id=?").bind(new Date().toISOString(),id).run();await signal(env,id);return json({id:r.meta.last_row_id},201)}
+const postMatch=u.pathname.match(/^\/api\/posts\/(\d+)$/);if(postMatch){const id=Number(postMatch[1]),post=await env.DB.prepare("SELECT id,thread_id,owner_id FROM posts WHERE id=?").bind(id).first<{thread_id:string;owner_id:string|null}>();if(!post)return json({error:"not_found"},404);const thread=await env.DB.prepare("SELECT owner_id FROM threads WHERE id=?").bind(post.thread_id).first<{owner_id:string|null}>();if(method==="PATCH"){const b=await req.json() as any,body=String(b.body||"").trim();if(!user||(!user.admin&&post.owner_id!==user.id)||body.length<1||body.length>2000)return json({error:"AUTHENTICATION_REQUIRED"},403);await env.DB.prepare("UPDATE posts SET body=? WHERE id=?").bind(body,id).run()}else if(method==="DELETE"){if(!user||(!user.admin&&thread?.owner_id!==user.id&&post.owner_id!==user.id))return json({error:"AUTHENTICATION_REQUIRED"},403);await env.DB.prepare("DELETE FROM posts WHERE id=?").bind(id).run()}else return json({error:"method_not_allowed"},405);await signal(env,post.thread_id);return json({ok:true})}
+if(/^\/api\/permissions\/([0-9a-f-]+)$/i.test(u.pathname)&&method==="GET"){const id=u.pathname.split("/").pop()!,t=await env.DB.prepare("SELECT owner_id FROM threads WHERE id=?").bind(id).first<{owner_id:string|null}>();if(!t)return json({error:"not_found"},404);const mine=user?await env.DB.prepare("SELECT id FROM posts WHERE thread_id=? AND owner_id=?").bind(id,user.id).all():{results:[]};return json({myPostIds:(mine.results||[]).map((x:any)=>x.id),canManageThread:!!user&&t.owner_id===user.id})}
+if(u.pathname==="/api/reports"&&method==="POST"){const b=await req.json() as any,postId=Number(b.postId),reason=String(b.reason||""),detail=String(b.detail||"").slice(0,500);if(!["spam","harassment","personal_info","copyright","other"].includes(reason))return json({error:"invalid_input"},400);const key=await hash("report:"+(String(b.clientKey||"").slice(0,128))+"|"+(req.headers.get("cf-connecting-ip")||""));if(!await limit(env,key,"report",12))return json({error:"RATE_LIMITED"},429);const p=await env.DB.prepare("SELECT thread_id FROM posts WHERE id=?").bind(postId).first<{thread_id:string}>();if(!p)return json({error:"not_found"},404);const r=await env.DB.prepare("INSERT INTO reports(post_id,thread_id,reason,detail,status,created_at) VALUES(?,?,?,?,?,?)").bind(postId,p.thread_id,reason,detail,"open",new Date().toISOString()).run();return json({reportId:r.meta.last_row_id},201)}
+if(u.pathname==="/api/reports"&&method==="GET"){if(!user?.admin)return json({error:"AUTHENTICATION_REQUIRED"},403);const rows=await env.DB.prepare("SELECT r.id report_id,r.reason,r.detail,r.status,r.created_at,t.title thread_title,p.body post_body FROM reports r LEFT JOIN threads t ON t.id=r.thread_id LEFT JOIN posts p ON p.id=r.post_id ORDER BY r.created_at DESC LIMIT 200").all();return json({reports:rows.results})}
+const reportMatch=u.pathname.match(/^\/api\/reports\/(\d+)$/);if(reportMatch&&method==="PATCH"){if(!user?.admin)return json({error:"AUTHENTICATION_REQUIRED"},403);const b=await req.json() as any;if(!["open","reviewed","dismissed"].includes(b.status))return json({error:"invalid_status"},400);await env.DB.prepare("UPDATE reports SET status=? WHERE id=?").bind(b.status,Number(reportMatch[1])).run();return json({ok:true})}
+return json({error:"not_found"},404)}catch(e){console.error("31ch API request failed",String(e));return json({error:"internal_error"},500)}},
 } satisfies ExportedHandler<Env>;
-
-export class ThreadEvents extends DurableObject<Env> {
-  async fetch(request: Request): Promise<Response> {
-    const url = new URL(request.url);
-
-    if (url.pathname === "/publish" && request.method === "POST") {
-      let message: { event?: string; threadId?: string };
-      try {
-        message = await request.json();
-      } catch {
-        return json({ error: "invalid_json" }, 400);
-      }
-
-      if (!["refresh", "thread_deleted"].includes(String(message.event))) {
-        return json({ error: "invalid_event" }, 400);
-      }
-
-      const payload = JSON.stringify({
-        type: "event",
-        event: message.event,
-        threadId: String(message.threadId || ""),
-      });
-
-      for (const socket of this.ctx.getWebSockets()) {
-        try {
-          socket.send(payload);
-        } catch (error) {
-          console.warn("websocket send failed", error);
-        }
-      }
-      return json({ ok: true, connections: this.ctx.getWebSockets().length });
-    }
-
-    if (request.headers.get("upgrade")?.toLowerCase() !== "websocket") {
-      return json({ error: "websocket_upgrade_required" }, 426);
-    }
-
-    const pair = new WebSocketPair();
-    const [client, server] = Object.values(pair);
-    this.ctx.acceptWebSocket(server);
-    server.serializeAttachment({ connectedAt: Date.now() });
-    server.send(JSON.stringify({ type: "ready" }));
-
-    return new Response(null, { status: 101, webSocket: client });
-  }
-
-  async webSocketMessage(socket: WebSocket, message: string | ArrayBuffer): Promise<void> {
-    // Clients can request a resync, but cannot publish events or mutate board data.
-    if (typeof message !== "string" || message.length > 128) {
-      socket.close(1003, "unsupported message");
-      return;
-    }
-    try {
-      const parsed = JSON.parse(message) as { type?: string };
-      if (parsed.type === "ping") {
-        socket.send(JSON.stringify({ type: "pong", at: Date.now() }));
-      }
-    } catch {
-      socket.close(1003, "invalid message");
-    }
-  }
-
-  async webSocketClose(socket: WebSocket, code: number, reason: string): Promise<void> {
-    if (code >= 1000 && code < 5000 && ![1004, 1005, 1006, 1015].includes(code)) {
-      socket.close(code, reason);
-    } else {
-      socket.close();
-    }
-  }
-
-  async webSocketError(socket: WebSocket): Promise<void> {
-    socket.close(1011, "websocket error");
-  }
-}
+export class ThreadEvents extends DurableObject<Env>{async fetch(req:Request){if(req.method==="POST"&&new URL(req.url).pathname==="/publish"){const m=await req.json() as any,p=JSON.stringify({type:"event",event:m.event||"refresh",threadId:m.threadId});for(const s of this.ctx.getWebSockets())try{s.send(p)}catch{}return json({ok:true})}if(req.headers.get("upgrade")?.toLowerCase()!=="websocket")return json({error:"websocket_required"},426);const pair=new WebSocketPair(),[client,server]=Object.values(pair);this.ctx.acceptWebSocket(server);server.send(JSON.stringify({type:"ready"}));return new Response(null,{status:101,webSocket:client})}async webSocketMessage(s:WebSocket,m:string|ArrayBuffer){if(typeof m==="string"&&m==="ping")s.send("pong");else s.close(1003,"unsupported")}async webSocketClose(s:WebSocket,c:number,r:string){s.close(c,r)}}
