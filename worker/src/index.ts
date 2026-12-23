@@ -1,7 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 interface Env { DB:D1Database; THREAD_EVENTS:DurableObjectNamespace<ThreadEvents>; SUPABASE_URL:string; SUPABASE_PUBLISHABLE_KEY:string; }
 const ALLOWED=new Set(["https://marimutukisinnmu-rgb.github.io"]);
-const J={ "content-type":"application/json; charset=utf-8","cache-control":"no-store" };
+const J={ "content-type":"application/json; charset=utf-8","cache-control":"no-store","access-control-allow-origin":"https://marimutukisinnmu-rgb.github.io","vary":"Origin" };
 const json=(v:unknown,s=200)=>new Response(JSON.stringify(v),{status:s,headers:J});
 const uuid=(v:string)=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 async function hash(s:string){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
