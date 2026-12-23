@@ -172,7 +172,6 @@ body.celebrating .cat.c13{animation:launch-center 1.2s ease-in-out infinite alte
 (()=>{"use strict";
 const $=id=>document.getElementById(id);
 const zone="Asia/Tokyo";
-const dateParts=new Intl.DateTimeFormat("en-CA",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts;
 function jstParts(now){
  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(now);
  const out={};for(const p of parts)if(p.type!=="literal")out[p.type]=Number(p.value);return out;
