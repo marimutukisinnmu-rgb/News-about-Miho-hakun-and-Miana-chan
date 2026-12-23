@@ -183,7 +183,7 @@ function tick(){
  const isNewYearDay=(p.month===1&&p.day===1)||previewNewYear;
  const displayYear=previewNewYear?p.year+1:p.year;
  if(isNewYearDay){
-   $("countLabel").textContent="HAPPY NEW YEAR · "+p.year;
+   $("countLabel").textContent="HAPPY NEW YEAR · "+displayYear;
    $("countdown").hidden=true;
    $("dateLine").textContent=displayYear+"年1月1日 · 日本時間";
    $("tvScreen").innerHTML="あけまして<br>おめでとう！";
