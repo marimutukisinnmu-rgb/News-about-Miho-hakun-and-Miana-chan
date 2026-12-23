@@ -42,6 +42,7 @@
 
 みほはくん：大阪府の警報・注意報は、確認した8時発表の情報では発表なし。最新の状況は出発前にも確認してね。
 
+↓i↓
 ## きょうの確認先
 
 - [気象庁・大阪府の天気予報](https://www.data.jma.go.jp/multi/yoho/yoho_detail.html?code=270000)
@@ -49,6 +50,8 @@
 - [日銀の10月会合議事要旨（Reuters）](https://www.reuters.com/markets/us/boj-board-agreed-keep-hiking-rates-october-minutes-show-2026-12-23/)
 - [クリント・イーストウッドさんの訃報（AP通信）](https://apnews.com/article/71c7109f48464406a64c1347ecdfbb63)
 - [SQUARE ENIX NEXUS オープンのお知らせ](https://www.jp.square-enix.com/topics/detail/4307/)
+
+↑i↑
 
 みあなちゃん：今日は交通の安全から経済、映画、そして大阪の新しいお店まで、いろいろな話題があったね。お出かけの人は交通情報と天気を確認してね。
 
