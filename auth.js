@@ -12,6 +12,16 @@
   const accountEmail = document.getElementById("accountEmail");
   const accountName = document.getElementById("accountName");
   const logoutButton = document.getElementById("logoutButton");
+  const startEmailChangeButton = document.getElementById("startEmailChangeButton");
+  const emailReauthForm = document.getElementById("emailReauthForm");
+  const emailReauthPassword = document.getElementById("emailReauthPassword");
+  const emailReauthButton = document.getElementById("emailReauthButton");
+  const cancelEmailChangeButton = document.getElementById("cancelEmailChangeButton");
+  const emailChangeForm = document.getElementById("emailChangeForm");
+  const newEmail = document.getElementById("newEmail");
+  const emailChangeSubmitButton = document.getElementById("emailChangeSubmitButton");
+  const cancelEmailChangeFormButton = document.getElementById("cancelEmailChangeFormButton");
+  const emailChangeStatus = document.getElementById("emailChangeStatus");
   const boardSettingsForm = document.getElementById("boardSettingsForm");
   const boardDisplayName = document.getElementById("boardDisplayName");
   const boardOpNameStyle = document.getElementById("boardOpNameStyle");
@@ -94,6 +104,63 @@
     if (/Password should be at least/i.test(message)) return "パスワードは8文字以上にしてください。";
     if (/redirect|callback/i.test(message)) return "認証後の戻り先URLがSupabaseの許可リストに登録されているか確認してください。";
     return "処理に失敗しました。入力内容とネットワークを確認して、もう一度お試しください。";
+  }
+
+  function resetEmailChangeFlow() {
+    emailReauthForm.hidden = true; emailChangeForm.hidden = true;
+    emailReauthPassword.value = ""; newEmail.value = ""; emailChangeStatus.textContent = "";
+    startEmailChangeButton.hidden = false;
+  }
+  async function confirmEmailChangeIdentity(event) {
+    event.preventDefault();
+    if (!activeUser || emailReauthButton.disabled) return;
+    emailReauthButton.disabled = true; emailChangeStatus.textContent = "本人確認しています…";
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({ email: activeUser.email, password: emailReauthPassword.value });
+      if (error) throw error;
+      if (!data.user || data.user.id !== activeUser.id || !data.session) throw new Error("Identity verification failed");
+      activeUser = data.user; emailReauthPassword.value = "";
+      emailReauthForm.hidden = true; emailChangeForm.hidden = false;
+      emailChangeStatus.textContent = "本人確認が完了しました。新しいメールアドレスを入力してください。";
+      newEmail.focus();
+    } catch (error) {
+      emailChangeStatus.textContent = /Invalid login credentials/i.test(String(error && error.message))
+        ? "パスワードが違います。もう一度確認してください。"
+        : "本人確認に失敗しました。入力内容とネットワークを確認してください.";
+    } finally { emailReauthButton.disabled = false; }
+  }
+  async function submitEmailChange(event) {
+    event.preventDefault();
+    if (!activeUser || emailChangeSubmitButton.disabled) return;
+    const email = newEmail.value.trim();
+    if (!email || email.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+      emailChangeStatus.textContent = "有効なメールアドレスを入力してください。"; newEmail.focus(); return;
+    }
+    if (email.toLowerCase() === String(activeUser.email || "").toLowerCase()) {
+      emailChangeStatus.textContent = "現在と同じメールアドレスです。別のアドレスを入力してください。"; return;
+    }
+    emailChangeSubmitButton.disabled = true; emailChangeStatus.textContent = "確認メールを送信しています…";
+    try {
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      const token = sessionData && sessionData.session && sessionData.session.access_token;
+      if (!token) throw new Error("No active session");
+      const response = await fetch(SUPABASE_URL + "/functions/v1/mhn-email-change", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", "apikey": SUPABASE_PUBLISHABLE_KEY, "Authorization": "Bearer " + token },
+        body: JSON.stringify({ email }), credentials: "omit", cache: "no-store"
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(response.status === 409 ? "Email unavailable" : response.status === 400 ? "Invalid email" : response.status === 401 ? "Session expired" : "Request failed");
+      emailChangeStatus.textContent = result.message || "新しいメールアドレスに確認メールを送信しました。メール内のリンクを開いて変更を完了してください。";
+      emailChangeForm.hidden = true; startEmailChangeButton.hidden = false; newEmail.value = "";
+    } catch (error) {
+      const message = String(error && error.message || "");
+      emailChangeStatus.textContent = message === "Email unavailable" ? "このメールアドレスは既に使用されています。別のアドレスを入力してください。"
+        : message === "Invalid email" ? "メールアドレスの形式を確認してください。"
+        : message === "Session expired" ? "ログインの有効期限が切れました。再ログインしてからお試しください。"
+        : "メールアドレス変更の申請に失敗しました。時間をおいて再度お試しください。";
+    } finally { emailChangeSubmitButton.disabled = false; }
   }
 
   async function saveBoardSettings(event) {
@@ -184,6 +251,15 @@
         setBusy(false);
       }
     });
+
+    startEmailChangeButton.addEventListener("click", () => {
+      startEmailChangeButton.hidden = true; emailReauthForm.hidden = false; emailChangeForm.hidden = true;
+      emailChangeStatus.textContent = ""; emailReauthPassword.focus();
+    });
+    emailReauthForm.addEventListener("submit", confirmEmailChangeIdentity);
+    emailChangeForm.addEventListener("submit", submitEmailChange);
+    cancelEmailChangeButton.addEventListener("click", resetEmailChangeFlow);
+    cancelEmailChangeFormButton.addEventListener("click", resetEmailChangeFlow);
 
     boardSettingsForm.addEventListener("submit", saveBoardSettings);
     boardOpNameStyle.addEventListener("change", setStyleHint);
