@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8fafc">
+<meta name="description" content="やること・期限・進行状況を整理できるシンプルなTODOリスト。">
+<title>TODOリスト</title>
+<style>
+:root{color-scheme:light;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--panel:#fff;--bg:#f1f5f9;--accent:#2563eb;--good:#15803d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{width:min(900px,100% - 28px);margin:36px auto}.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+h1{font-size:clamp(1.7rem,5vw,2.4rem);margin:0}.sub{color:var(--muted);margin:.3rem 0 1.3rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 5px 20px #0f172a08}
+form{display:grid;grid-template-columns:minmax(0,1fr) 180px auto;gap:10px;align-items:end}
+label{display:block;font-weight:650;font-size:.9rem;margin-bottom:5px}
+input,select,button{font:inherit;border-radius:9px;min-height:44px}
+input,select{width:100%;padding:9px 11px;border:1px solid #cbd5e1;background:#fff;color:var(--ink)}
+button{border:0;padding:9px 15px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
+button.secondary{background:#e2e8f0;color:var(--ink)}button.danger{background:#fee2e2;color:#991b1b}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+.stats{display:grid;grid-template-columns:1fr 2fr;gap:18px;align-items:center}
+.big{font-size:2rem;font-weight:800}.muted{color:var(--muted);font-size:.9rem}
+progress{width:100%;height:13px;accent-color:var(--good)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.filters button[aria-pressed=true]{background:#1e3a8a}
+ul{list-style:none;padding:0;margin:0}.task{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.task:first-child{border-top:0}.task input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--good)}
+.task-title{font-weight:700;overflow-wrap:anywhere}.done .task-title{text-decoration:line-through;color:var(--muted)}
+.meta{display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:.85rem}
+.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{min-height:36px;padding:5px 10px;font-size:.88rem}
+.empty{text-align:center;color:var(--muted);padding:26px 8px}
+@media(max-width:620px){main{margin:20px auto}form{grid-template-columns:1fr 1fr}form .wide{grid-column:1/-1}form button{width:100%}.stats{grid-template-columns:1fr}.task{grid-template-columns:auto minmax(0,1fr)}.actions{grid-column:2}.card{padding:16px}}
+</style>
+</head>
+<body>
+<main>
+<header class="head"><div><h1>やることリスト</h1><p class="sub">期限と進み具合を、ひと目で整理。</p></div><span class="muted" id="countLabel" aria-live="polite">0件のタスク</span></header>
+<section class="card" aria-label="進捗">
+<div class="stats"><div><div class="big" id="progressText">0%</div><div class="muted" id="progressDetail">0 / 0 件完了</div></div><div><label for="progressBar">全体の進捗</label><progress id="progressBar" max="100" value="0">0%</progress></div></div>
+</section>
+<section class="card">
+<h2>タスクを追加</h2>
+<form id="taskForm">
+<div class="wide"><label for="taskName">やること</label><input id="taskName" maxlength="120" required placeholder="例：数学の宿題をする"></div>
+<div><label for="taskDue">いつまで</label><input id="taskDue" type="date"></div>
+<button class="wide" type="submit">追加する</button>
+</form>
+<p class="muted">タスクはこのブラウザー内に保存されます。別の端末とは同期されません。</p>
+</section>
+<section class="card">
+<div class="head"><h2>タスク一覧</h2><span class="muted" id="shownCount"></span></div>
+<div class="filters" role="group" aria-label="表示するタスク">
+<button type="button" data-filter="all" aria-pressed="true">すべて</button>
+<button type="button" data-filter="active" aria-pressed="false">未完了</button>
+<button type="button" data-filter="done" aria-pressed="false">完了</button>
+</div>
+<ul id="taskList"></ul><p class="empty" id="emptyMessage">タスクはまだありません。上から追加できます。</p>
+</section>
+</main>
+<script>
+(() => {
+"use strict";
+const KEY="mhn.todo.proposal.v1";
+const form=document.getElementById("taskForm"),nameInput=document.getElementById("taskName"),dueInput=document.getElementById("taskDue");
+const list=document.getElementById("taskList"),empty=document.getElementById("emptyMessage");
+let tasks=[],filter="all";
+try{const saved=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(saved))tasks=saved.filter(x=>x&&typeof x.id==="string"&&typeof x.title==="string"&&typeof x.done==="boolean"&&typeof x.due==="string");}catch(_){tasks=[];}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(tasks));}catch(_){alert("保存できませんでした。ブラウザーの保存容量を確認してください。");}}
+function render(){
+const done=tasks.filter(t=>t.done).length,pct=tasks.length?Math.round(done/tasks.length*100):0;
+document.getElementById("progressText").textContent=pct+"%";
+document.getElementById("progressDetail").textContent=done+" / "+tasks.length+" 件完了";
+document.getElementById("progressBar").value=pct;
+document.getElementById("countLabel").textContent=tasks.length+"件のタスク";
+const shown=tasks.filter(t=>filter==="all"||(filter==="active"&&!t.done)||(filter==="done"&&t.done));
+document.getElementById("shownCount").textContent=shown.length+"件を表示";
+list.replaceChildren();
+empty.hidden=shown.length>0;
+empty.textContent=tasks.length===0?"タスクはまだありません。上から追加できます。":"該当するタスクはありません。";
+for(const task of shown){
+const li=document.createElement("li");li.className="task"+(task.done?" done":"");
+const check=document.createElement("input");check.type="checkbox";check.checked=task.done;check.setAttribute("aria-label",task.title+"を完了にする");
+check.addEventListener("change",()=>{task.done=check.checked;save();render();});
+const content=document.createElement("div"),title=document.createElement("div"),meta=document.createElement("div");
+title.className="task-title";title.textContent=task.title;meta.className="meta";
+const due=document.createElement("span");due.textContent=task.due?"期限："+task.due:"期限未設定";
+const state=document.createElement("span");state.textContent=task.done?"完了":"未完了";meta.append(due,state);content.append(title,meta);
+const actions=document.createElement("div");actions.className="actions";
+const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="編集";
+edit.addEventListener("click",()=>{const next=prompt("タスク名を編集",task.title);if(next===null)return;const value=next.trim();if(!value){alert("タスク名を入力してください。");return;}task.title=value.slice(0,120);const nextDue=prompt("期限を YYYY-MM-DD で入力（空欄可）",task.due);if(nextDue!==null&&(!nextDue||/^\d{4}-\d{2}-\d{2}$/.test(nextDue)))task.due=nextDue;save();render();});
+const remove=document.createElement("button");remove.type="button";remove.className="danger";remove.textContent="削除";
+remove.addEventListener("click",()=>{if(!confirm("このタスクを削除しますか？"))return;tasks=tasks.filter(t=>t.id!==task.id);save();render();});
+actions.append(edit,remove);li.append(check,content,actions);list.append(li);
+}
+document.querySelectorAll("[data-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.filter===filter)));
+}
+form.addEventListener("submit",e=>{e.preventDefault();const title=nameInput.value.trim();if(!title)return;tasks.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),title:title.slice(0,120),due:dueInput.value,done:false});save();form.reset();render();nameInput.focus();});
+document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.filter;render();}));
+render();
+})();
+</script>
+</body>
+</html>
