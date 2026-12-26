@@ -34,18 +34,88 @@
     );
     // Share this same authenticated client with page-feedback.js.
     window.__mhnSupabaseClient = supabaseClient;
-    supabaseClient.auth.onAuthStateChange((_event, session) => setAuthState(session));
+    supabaseClient.auth.onAuthStateChange((_event, session) => { setAuthState(session); loadDraftForSession(session); });
     supabaseClient.auth.getSession().then(({ data, error }) => {
       if (error) {
         setAuthState(null);
+        loadDraftForSession(null);
         if (status) status.textContent = "ログイン状態を確認できませんでした。再読み込みしてください。";
         return;
       }
       setAuthState(data.session);
+      loadDraftForSession(data.session);
     });
   }
 
   initAuth();
+
+  // Keep drafts isolated by authenticated user and page. Never persist the honeypot,
+  // access tokens, or authentication/session data.
+  const draftFields = ["requestNickname", "requestTitle", "requestDescription", "requestFeatures", "requestOther"];
+  let restoringDraft = false;
+  let draftUserId = null;
+  let draftKey = null;
+
+  function makeDraftKey(userId) {
+    return "mhn-htmlrequest-draft-v2:" +
+      encodeURIComponent(window.location.pathname) + ":" + encodeURIComponent(userId);
+  }
+
+  function saveDraft() {
+    if (restoringDraft || !draftKey) return;
+    const draft = {};
+    for (const id of draftFields) {
+      const field = document.getElementById(id);
+      if (field) draft[id] = field.value;
+    }
+    try {
+      localStorage.setItem(draftKey, JSON.stringify(draft));
+      if (status) status.textContent = "このアカウント用の下書きをこのブラウザに保存しました。";
+    } catch (_) {
+      if (status) status.textContent = "下書きを保存できませんでした。入力内容はページを閉じると失われる場合があります。";
+    }
+  }
+
+  function restoreDraft() {
+    if (!draftKey) return;
+    try {
+      const raw = localStorage.getItem(draftKey);
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      if (!draft || typeof draft !== "object" || Array.isArray(draft)) return;
+      restoringDraft = true;
+      for (const id of draftFields) {
+        const field = document.getElementById(id);
+        if (field && typeof draft[id] === "string") field.value = draft[id];
+      }
+      restoringDraft = false;
+      if (status) status.textContent = "このアカウントの下書きを復元しました。";
+    } catch (_) {
+      restoringDraft = false;
+      if (status) status.textContent = "保存済みの下書きを読み込めませんでした。";
+    }
+  }
+
+  function loadDraftForSession(session) {
+    const nextUserId = session && session.user && typeof session.user.id === "string"
+      ? session.user.id
+      : null;
+    if (nextUserId === draftUserId) return;
+    restoringDraft = true;
+    form.reset();
+    restoringDraft = false;
+    draftUserId = nextUserId;
+    draftKey = nextUserId ? makeDraftKey(nextUserId) : null;
+    if (draftKey) restoreDraft();
+  }
+
+  for (const id of draftFields) {
+    const field = document.getElementById(id);
+    if (field) {
+      field.addEventListener("input", saveDraft);
+      field.addEventListener("change", saveDraft);
+    }
+  }
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -121,6 +191,7 @@
         return;
       }
       form.reset();
+      try { localStorage.removeItem(draftKey); } catch (_) {}
       status.textContent = "依頼を受け付けました。運営が内容を確認します。公開が決まるまでは、依頼内容や成果物は公開されません。";
       window.dispatchEvent(new Event("mhn:html-request-submitted"));
     } catch (_) {
