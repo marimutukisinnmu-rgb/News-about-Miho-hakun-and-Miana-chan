@@ -133,7 +133,7 @@
     event.preventDefault();
     if (!activeUser || emailChangeSubmitButton.disabled) return;
     const email = newEmail.value.trim();
-    if (!email || email.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+    if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       emailChangeStatus.textContent = "有効なメールアドレスを入力してください。"; newEmail.focus(); return;
     }
     if (email.toLowerCase() === String(activeUser.email || "").toLowerCase()) {
