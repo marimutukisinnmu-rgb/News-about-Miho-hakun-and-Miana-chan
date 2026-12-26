@@ -45,6 +45,45 @@
     });
   }
 
+  const DRAFT_KEY = "mhn-html-request-draft-v1";
+  const draftFields = ["nickname", "title", "description", "features", "other"];
+
+  function saveDraft() {
+    const draft = {};
+    for (const name of draftFields) {
+      const field = form.elements.namedItem(name);
+      if (field && typeof field.value === "string") draft[name] = field.value;
+    }
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      if (status && !status.textContent) status.textContent = "入力内容をこのブラウザに自動保存しています。";
+    } catch (_) {
+      if (status) status.textContent = "下書きを保存できませんでした。ブラウザの保存設定を確認してください。";
+    }
+  }
+
+  function restoreDraft() {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      if (!draft || typeof draft !== "object" || Array.isArray(draft)) return;
+      for (const name of draftFields) {
+        const field = form.elements.namedItem(name);
+        if (!field || typeof draft[name] !== "string") continue;
+        const limit = Number(field.maxLength);
+        field.value = limit > 0 ? draft[name].slice(0, limit) : draft[name];
+      }
+      if (status) status.textContent = "保存していた下書きを復元しました。";
+    } catch (_) {
+      if (status) status.textContent = "保存済みの下書きを読み込めませんでした。";
+    }
+  }
+
+  form.addEventListener("input", saveDraft);
+  form.addEventListener("change", saveDraft);
+  restoreDraft();
+
   initAuth();
 
   form.addEventListener("submit", async (event) => {
@@ -121,6 +160,7 @@
         return;
       }
       form.reset();
+      try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
       status.textContent = "依頼を受け付けました。運営が内容を確認します。公開が決まるまでは、依頼内容や成果物は公開されません。";
       window.dispatchEvent(new Event("mhn:html-request-submitted"));
     } catch (_) {
