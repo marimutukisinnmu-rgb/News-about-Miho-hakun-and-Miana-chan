@@ -32,6 +32,23 @@
 </section>
 <section class="card" id="accountPanel" hidden>
   <h2>ログイン中</h2><p id="accountEmail"></p><p id="accountName" class="muted"></p>
+  <section aria-labelledby="emailChangeHeading" class="note" style="margin:16px 0">
+    <h3 id="emailChangeHeading">メールアドレス</h3>
+    <button type="button" class="secondary" id="startEmailChangeButton">メールアドレスを変更</button>
+    <form id="emailReauthForm" hidden>
+      <p class="muted">本人確認のため、現在のパスワードを入力してください。</p>
+      <div class="field"><label for="emailReauthPassword">現在のパスワード</label><input id="emailReauthPassword" type="password" autocomplete="current-password" required></div>
+      <button type="submit" class="primary" id="emailReauthButton">本人確認して次へ</button>
+      <button type="button" class="secondary" id="cancelEmailChangeButton">キャンセル</button>
+    </form>
+    <form id="emailChangeForm" hidden>
+      <p class="muted">本人確認できました。新しいメールアドレスを入力してください。確認メールのリンクを開くまで変更は完了しません。</p>
+      <div class="field"><label for="newEmail">新しいメールアドレス</label><input id="newEmail" type="email" maxlength="254" autocomplete="email" required></div>
+      <button type="submit" class="primary" id="emailChangeSubmitButton">確認メールを送信</button>
+      <button type="button" class="secondary" id="cancelEmailChangeFormButton">キャンセル</button>
+    </form>
+    <p id="emailChangeStatus" role="status" aria-live="polite"></p>
+  </section>
   <form id="boardSettingsForm">
     <h3>31chの投稿表示設定</h3>
     <p class="muted">ここで選んだ表示方法は、今後のスレッド作成・返信に適用されます。</p>
@@ -61,7 +78,7 @@
 </section>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.js" defer></script>
 <script src="./nav.js?v=4" defer></script>
-<script src="./auth.js?v=5" defer></script>
+<script src="./auth.js?v=6" defer></script>
 <p class="mhn-analytics-notice" style="max-width:900px;margin:20px auto;color:#666;font-size:.82rem;line-height:1.6">アクセス解析のため、閲覧日時・ページ・端末種別・取得できる場合の機種名・User-Agentを記録します。ログイン中はプロフィールの表示名も記録し、未ログインまたは表示名未設定の場合は記録しません。IPアドレスは保存しません。</p>
 <script src="./page-views.js?v=2" defer></script>
 </body>
