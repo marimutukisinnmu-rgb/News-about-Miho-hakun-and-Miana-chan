@@ -3,6 +3,75 @@
   const form = document.getElementById("htmlRequestForm");
   if (!form) return;
   const status = document.getElementById("requestStatus");
+  const draftStoragePrefix = "mhn-html-request-draft-v1:";
+  const draftFieldIds = ["requestNickname", "requestTitle", "requestDescription", "requestFeatures", "requestOther"];
+  let activeDraftKey = null;
+
+  function saveDraft() {
+    if (!activeDraftKey) return;
+    try {
+      const draft = {};
+      for (const id of draftFieldIds) {
+        const field = document.getElementById(id);
+        if (field) draft[id] = field.value;
+      }
+      localStorage.setItem(activeDraftKey, JSON.stringify(draft));
+      if (status && form.dataset.submitted !== "true") {
+        status.textContent = "入力内容をこのアカウント用の下書きとして、このブラウザに自動保存しました。";
+      }
+    } catch (_) {
+      if (status) status.textContent = "下書きを保存できませんでした。ブラウザの保存設定を確認してください。";
+    }
+  }
+
+  function clearDraftFields() {
+    for (const id of draftFieldIds) {
+      const field = document.getElementById(id);
+      if (field) field.value = "";
+    }
+  }
+
+  function restoreDraft() {
+    if (!activeDraftKey) return;
+    try {
+      const raw = localStorage.getItem(activeDraftKey);
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      if (!draft || typeof draft !== "object" || Array.isArray(draft)) return;
+      for (const id of draftFieldIds) {
+        const field = document.getElementById(id);
+        if (field && typeof draft[id] === "string") {
+          field.value = draft[id].slice(0, field.maxLength > 0 ? field.maxLength : 2000);
+        }
+      }
+      if (status) status.textContent = "このアカウントの保存済み下書きを復元しました。";
+    } catch (_) {
+      if (status) status.textContent = "保存済みの下書きを読み込めませんでした。";
+    }
+  }
+
+  function setDraftOwner(userId) {
+    const nextKey = typeof userId === "string" && userId
+      ? draftStoragePrefix + userId
+      : null;
+    if (nextKey === activeDraftKey) return;
+    activeDraftKey = null;
+    clearDraftFields();
+    activeDraftKey = nextKey;
+    if (activeDraftKey) restoreDraft();
+  }
+
+  function clearDraft() {
+    if (!activeDraftKey) return;
+    try {
+      localStorage.removeItem(activeDraftKey);
+    } catch (_) {
+      // Submission succeeded; a stale local draft can be cleared manually.
+    }
+  }
+
+  form.addEventListener("input", saveDraft);
+  form.addEventListener("change", saveDraft);
   const button = document.getElementById("requestSubmit");
   const endpoint = "https://ewiurxmmomtcjfvjfpus.supabase.co/functions/v1/mhn-comment-submit";
   const publishableKey = "sb_publishable_nvWYS-dOfApdIClbRV0A1Q_9UgaPM90";
@@ -12,6 +81,7 @@
 
   function setAuthState(session) {
     const loggedIn = Boolean(session && session.user);
+    setDraftOwner(loggedIn ? session.user.id : null);
     form.hidden = !loggedIn;
     if (loginRequired) loginRequired.hidden = loggedIn;
     if (loginAccount) {
@@ -121,6 +191,8 @@
         return;
       }
       form.reset();
+      clearDraft();
+      form.dataset.submitted = "true";
       status.textContent = "依頼を受け付けました。運営が内容を確認します。公開が決まるまでは、依頼内容や成果物は公開されません。";
       window.dispatchEvent(new Event("mhn:html-request-submitted"));
     } catch (_) {
