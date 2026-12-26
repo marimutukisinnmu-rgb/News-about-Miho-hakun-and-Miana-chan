@@ -8,6 +8,47 @@
   const publishableKey = "sb_publishable_nvWYS-dOfApdIClbRV0A1Q_9UgaPM90";
   const loginRequired = document.getElementById("loginRequired");
   const loginAccount = document.getElementById("loginAccount");
+
+  // Keep only the form draft in this browser. Authentication tokens and the
+  // honeypot field are deliberately never stored.
+  const draftKey = "mhn-html-request-draft:" + window.location.pathname;
+  const draftFields = ["nickname", "title", "description", "features", "other"];
+
+  function saveDraft() {
+    try {
+      const draft = {};
+      for (const name of draftFields) {
+        const field = form.elements.namedItem(name);
+        if (field) draft[name] = String(field.value || "");
+      }
+      localStorage.setItem(draftKey, JSON.stringify(draft));
+    } catch (_) {}
+  }
+
+  function restoreDraft() {
+    try {
+      const raw = localStorage.getItem(draftKey);
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      if (!draft || typeof draft !== "object" || Array.isArray(draft)) return;
+      for (const name of draftFields) {
+        const field = form.elements.namedItem(name);
+        if (field && typeof draft[name] === "string") {
+          field.value = draft[name].slice(0, field.maxLength > 0 ? field.maxLength : 2000);
+        }
+      }
+      if (status) status.textContent = "このブラウザに保存されていた下書きを復元しました。送信するまでは公開されません。";
+    } catch (_) {}
+  }
+
+  for (const name of draftFields) {
+    const field = form.elements.namedItem(name);
+    if (field) {
+      field.addEventListener("input", saveDraft);
+      field.addEventListener("change", saveDraft);
+    }
+  }
+  restoreDraft();
   let supabaseClient = null;
 
   function setAuthState(session) {
@@ -121,6 +162,7 @@
         return;
       }
       form.reset();
+      try { localStorage.removeItem(draftKey); } catch (_) {}
       status.textContent = "依頼を受け付けました。運営が内容を確認します。公開が決まるまでは、依頼内容や成果物は公開されません。";
       window.dispatchEvent(new Event("mhn:html-request-submitted"));
     } catch (_) {
