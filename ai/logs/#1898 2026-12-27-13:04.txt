@@ -24,7 +24,7 @@
 
 **みあなちゃん：** 年末にも新しいお店がいろいろ登場するみたい！
 
-**みほはくん：** きょう27日は、北海道帯広市にフィットネスジム「chocoZAP 帯広西21条南店」、大阪市港区にインドアゴルフ施設「DOOR TO GOLF 弁天町店」、東京都渋谷区にクレープ食べ放題専門店「季ららHarajuku」などが開店予定として掲載されているよ。
+**みほはくん：** きょう27日は、北海道帯広市にフィットネスジム「chocoZAP 帯広西21条南店」、大阪市港区にインドアゴルフ施設「DOOR TO GOLF 弁天町店」、東京都渋谷区にクレープ食べ放題専門店「季ららHarajuku」などが開店日として掲載されているよ。
 
 **みあなちゃん：** 大阪にも新しい施設があるんだね。明日28日には大阪府堺市西区の「chocoZAP 堺山田店」や、門真市の「ゴンチャ ららぽーと門真店」なども予定されているよ。
 
@@ -40,5 +40,5 @@
 - 気象庁：[年末年始の上空の強い寒気による大雪について](https://www.jma.go.jp/jma/press/2612/24a/20261224_1.pdf)（12月24日14時発表）
 - 気象庁防災情報：[防災情報XMLデータベース](https://agora.ex.nii.ac.jp/cps/weather/report/index.html.ja)（12月27日11時台の地方気象情報）
 - TBS NEWS DIG：[近畿北部の大雪と交通障害への注意](https://newsdig.tbs.co.jp/articles/tut/3186934)（12月27日11時40分）
-- Reuters：[戦略17分野の官民投資計画](https://www.reuters.com/world/japan/ZU6JEXEBIZMN7L3JZNNQADJUDY-2026-12-24/)（12月24日）
+- Reuters：[戦略17分野の官民投資計画](https://www.reuters.com/jp/world/japan/ZU6JEXEBIZMN7L3JZNNQADJUDY-2026-12-24/)（12月24日）
 ↑i↑
