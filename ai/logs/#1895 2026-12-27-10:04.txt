@@ -50,4 +50,5 @@
 - [ロイター・南鳥島周辺のレアアース開発計画](https://www.reuters.com/markets/commodities/japan-plans-23-billion-rare-earth-push-remote-pacific-island-2026-12-25/)（12月25日報道）
 - [The Japan Times・国内外の最新ニュース](https://www.japantimes.co.jp/latest-news/podcast/deep-dive/)（12月26～27日掲載）
 - [共同通信・日本海側の大雪への警戒](https://kumanichi.com/articles/2073433)（12月27日8時20分）
+- [全国の新規開店予定一覧](https://github.com/marimutukisinnmu-rgb/japan-store-openings-json/blob/main/json/latest.json)（12月27日9時10分更新）
 ↑i↑
