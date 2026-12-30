@@ -16,6 +16,7 @@ permissions:
 concurrency:
   group: mhn-number-update
   cancel-in-progress: false
+  queue: max
 
 jobs:
   increment-number:
@@ -47,29 +48,38 @@ jobs:
           echo "count=$COUNT" >> "$GITHUB_OUTPUT"
           echo "New MHN logs: $COUNT"
 
-      - name: Increment number.txt
-        if: steps.logs.outputs.count != '0'
+      - name: Update number and website indexes safely
         shell: bash
+        env:
+          NEW_LOG_COUNT: ${{ steps.logs.outputs.count }}
         run: |
-          COUNT="${{ steps.logs.outputs.count }}"
-          FILE="ai/number.txt"
+          set -euo pipefail
 
-          CURRENT=$(tr -d '\r\n ' < "$FILE")
-          if [[ ! "$CURRENT" =~ ^#([0-9]+)$ ]]; then
-            echo "Invalid number.txt: $CURRENT"
-            exit 1
-          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          NUMBER="${BASH_REMATCH[1]}"
-          NEW_NUMBER=$((NUMBER + COUNT))
-          printf '#%s\n' "$NEW_NUMBER" > "$FILE"
+          # Rebuild from the newest main on every attempt. Never force-push.
+          for attempt in 1 2 3 4 5; do
+            echo "Push attempt $attempt/5"
 
-          echo "number.txt: $CURRENT -> #$NEW_NUMBER"
+            git fetch origin main
+            git reset --hard origin/main
 
-      - name: Generate website log indexes
-        shell: bash
-        run: |
-          python - <<'PY'
+            if [ "$NEW_LOG_COUNT" != "0" ]; then
+              FILE="ai/number.txt"
+              CURRENT=$(tr -d '\r\n ' < "$FILE")
+              if [[ ! "$CURRENT" =~ ^#([0-9]+)$ ]]; then
+                echo "Invalid number.txt: $CURRENT"
+                exit 1
+              fi
+
+              NUMBER="${BASH_REMATCH[1]}"
+              NEW_NUMBER=$((NUMBER + NEW_LOG_COUNT))
+              printf '#%s\n' "$NEW_NUMBER" > "$FILE"
+              echo "number.txt: $CURRENT -> #$NEW_NUMBER"
+            fi
+
+            python - <<'PY'
           import json
           import re
           from pathlib import Path
@@ -113,12 +123,29 @@ jobs:
           print(f"Generated website indexes for {len(records)} news logs.")
           PY
 
-      - name: Commit number and website indexes
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ai/number.txt ai/log-index.json ai/log-search-index.json
-          git diff --cached --quiet && exit 0
-          git commit -m "chore: update MHN number and news indexes"
-          git push
+            git add ai/number.txt ai/log-index.json ai/log-search-index.json
+            if git diff --cached --quiet; then
+              echo "No changes to commit."
+              exit 0
+            fi
+
+            git commit -m "chore: update MHN number and news indexes"
+            COMMIT_SHA=$(git rev-parse HEAD)
+
+            if git push origin HEAD:main; then
+              echo "Push succeeded: $COMMIT_SHA"
+              exit 0
+            fi
+
+            echo "Push was rejected or its result was ambiguous; checking remote main."
+            git fetch origin main
+            if git merge-base --is-ancestor "$COMMIT_SHA" origin/main; then
+              echo "Commit is already present on origin/main."
+              exit 0
+            fi
+
+            echo "Remote main moved; rebuilding from the latest remote state."
+          done
+
+          echo "Failed to push after 5 attempts."
+          exit 1
