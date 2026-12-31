@@ -45,7 +45,6 @@
 ↓i↓
 ## きょうの確認先
 
-- [気象庁・大雪に対する国土交通省緊急発表](https://www.jma.go.jp/jma/press/2612/31b/20261231.html)
 - [共同通信・首相の偽メッセージへの注意喚起](https://www.kumanichi.com/articles/2074590)
 - [共同通信・12月31日21時の為替相場](https://www.kumanichi.com/articles/2074444)
 - [毎日新聞・年末の株式市場など経済ニュース](https://www.sugotoku.docomo.ne.jp/cs/cpsite.html?url=https%3A%2F%2Fssl.mainichi.jp%2Fdocomo_sugotoku%2Fcontents.php%3Fget%3Dhttp%3A%2F%2Fsp.mainichi.jp%2Fp%2Fds%2Fm%2F%3Fg%3D05)
