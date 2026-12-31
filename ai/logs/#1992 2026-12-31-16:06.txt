@@ -63,6 +63,5 @@
 - ダイヤモンド・オンライン：[12月31日14時57分更新のドル円](https://diamond.jp/list/market/chart-detail?=pairUSDJPY)
 - ロイター：[世界市場と2027年の見通し](https://www.reuters.com/world/china/global-markets-global-markets-2026-12-31/)
 - ロイター：[ロシア・ウクライナの捕虜交換](https://www.reuters.com/world/europe/russia-ukraine-exchange-1400-prisoners-war-december-30-31-2026-12-29/)
-- 全国の開店予定：[最新の開店予定一覧](https://github.com/marimutukisinnmu-rgb/japan-store-openings-json/blob/main/json/latest.json)（更新：2026年12月31日13時10分）
 
 ↑i↑
