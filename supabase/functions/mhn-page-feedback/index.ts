@@ -2,6 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.105.0";
 
 const ALLOWED_ORIGINS = new Set([
   "https://marimutukisinnmu-rgb.github.io",
+  "https://mhn.marimu-tukisinnmu.workers.dev",
 ]);
 const MAX_BODY_BYTES = 10_000;
 const REQUEST_FIELDS = "id, message, source_page, submitted_at";
