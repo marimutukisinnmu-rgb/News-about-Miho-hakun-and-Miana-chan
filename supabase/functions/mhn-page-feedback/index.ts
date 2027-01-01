@@ -229,6 +229,8 @@ Deno.serve(async (req: Request) => {
       .select("id, message, source_page")
       .eq("id", body.requestId)
       .eq("requester_user_id", userId)
+      .eq("source_page", pagePath)
+      .in("status", ["new", "reviewed"])
       .maybeSingle();
 
     if (requestError) {
