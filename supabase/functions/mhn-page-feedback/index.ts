@@ -2,6 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.105.0";
 
 const ALLOWED_ORIGINS = new Set([
   "https://marimutukisinnmu-rgb.github.io",
+  "https://mhn.marimu-tukisinnmu.workers.dev",
 ]);
 const MAX_BODY_BYTES = 10_000;
 const REQUEST_FIELDS = "id, message, source_page, submitted_at";
@@ -178,6 +179,7 @@ Deno.serve(async (req: Request) => {
       .select(REQUEST_FIELDS, { count: "exact" })
       .eq("requester_user_id", userId)
       .eq("source_page", pagePath)
+      .in("status", ["new", "reviewed"])
       .like("message", "[HTML制作依頼]%")
       .order("submitted_at", { ascending: false })
       .order("id", { ascending: false })
@@ -227,6 +229,8 @@ Deno.serve(async (req: Request) => {
       .select("id, message, source_page")
       .eq("id", body.requestId)
       .eq("requester_user_id", userId)
+      .eq("source_page", pagePath)
+      .in("status", ["new", "reviewed"])
       .maybeSingle();
 
     if (requestError) {
